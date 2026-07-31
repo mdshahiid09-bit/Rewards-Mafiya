@@ -1,0 +1,3609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Rewards Mafiya — India's Premier Gaming & Earning Platform</title>
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <!-- Firebase Compat SDKs (v9.22.0) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js">
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js">
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js">
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js">
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-messaging-compat.js">
+    </script>
+
+    <style>
+        /* ===== RESET & VARIABLES ===== */
+        :root {
+            --bg-main: #050507;
+            --bg-card: #0f0c1b;
+            --bg-glass-card: rgba(25, 18, 48, 0.65);
+            --bg-input: rgba(255, 255, 255, 0.05);
+            --primary: #a855f7;
+            --primary-hover: #9333ea;
+            --primary-glow: rgba(168, 85, 247, 0.4);
+            --secondary: #ec4899;
+            --success: #00ffae;
+            --danger: #ff4d6d;
+            --warning: #facc15;
+            --info: #3b82f6;
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
+            --border: rgba(168, 85, 247, 0.25);
+            --border-glow: rgba(168, 85, 247, 0.5);
+            --nav-height: 65px;
+            --header-height: 65px;
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --theme-bg: #050507;
+            --theme-card: #0f0c1b;
+            --theme-glass: rgba(25, 18, 48, 0.65);
+            --theme-text: #ffffff;
+            --theme-muted: #94a3b8;
+            --theme-border: rgba(168, 85, 247, 0.25);
+        }
+
+        [data-theme="light"] {
+            --bg-main: #f0ecf9;
+            --bg-card: #ffffff;
+            --bg-glass-card: rgba(255, 255, 255, 0.85);
+            --bg-input: rgba(0, 0, 0, 0.04);
+            --text-main: #0f0c1b;
+            --text-muted: #5a4e7a;
+            --border: rgba(168, 85, 247, 0.2);
+            --border-glow: rgba(168, 85, 247, 0.4);
+            --theme-bg: #f0ecf9;
+            --theme-card: #ffffff;
+            --theme-glass: rgba(255, 255, 255, 0.85);
+            --theme-text: #0f0c1b;
+            --theme-muted: #5a4e7a;
+            --theme-border: rgba(168, 85, 247, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            padding-top: var(--header-height);
+            padding-bottom: calc(var(--nav-height) + 20px);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-main);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        .glass-card {
+            background: var(--bg-glass-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+        }
+        .glass-card:hover {
+            border-color: var(--border-glow);
+        }
+        .glass-nav {
+            background: rgba(10, 8, 20, 0.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            transition: background 0.3s ease;
+        }
+        [data-theme="light"] .glass-nav {
+            background: rgba(255, 255, 255, 0.92);
+        }
+        .glow-text {
+            text-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .app-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-height);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+        }
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .brand-logo i {
+            -webkit-text-fill-color: initial;
+            color: var(--primary);
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .wallet-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(168, 85, 247, 0.15);
+            border: 1px solid var(--border);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .wallet-badge:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 12px var(--primary-glow);
+        }
+        .wallet-badge span {
+            font-size: 0.8rem;
+        }
+        .eye-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.7rem;
+            padding: 2px;
+            transition: transform 0.2s;
+        }
+        .eye-btn:active {
+            transform: scale(0.9);
+        }
+        .menu-toggle-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .drawer-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(6px);
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .drawer-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: -320px;
+            width: 300px;
+            height: 100%;
+            background: var(--bg-card);
+            border-left: 1px solid var(--border);
+            z-index: 2001;
+            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            padding: 24px 20px;
+        }
+        .drawer.open {
+            right: 0;
+        }
+        .drawer-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .user-profile-preview {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .avatar-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #fff;
+            box-shadow: 0 0 12px var(--primary-glow);
+            flex-shrink: 0;
+        }
+        .user-info-meta .user-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .user-info-meta .user-email {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            word-break: break-all;
+        }
+        .drawer-nav {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+            overflow-y: auto;
+        }
+        .drawer-link {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 11px 14px;
+            border-radius: var(--radius-sm);
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+        .drawer-link:hover,
+        .drawer-link.active {
+            background: rgba(168, 85, 247, 0.15);
+            color: var(--primary);
+            border-left: 3px solid var(--primary);
+        }
+        .drawer-footer {
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: var(--nav-height);
+            background: rgba(10, 8, 20, 0.94);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 6px;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.6rem;
+            font-weight: 500;
+            flex: 1;
+            height: 100%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 4px 0;
+            position: relative;
+        }
+        .nav-item i {
+            font-size: 1.1rem;
+            transition: transform 0.3s ease;
+        }
+        .nav-item.active {
+            color: var(--primary);
+        }
+        .nav-item.active i {
+            transform: translateY(-2px);
+            text-shadow: 0 0 10px var(--primary-glow);
+        }
+        .nav-item.center-btn {
+            position: relative;
+            top: -16px;
+            background: linear-gradient(135deg, #a855f7, #6366f1);
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            box-shadow: 0 0 20px var(--primary-glow);
+            border: 4px solid var(--bg-main);
+            flex: none;
+        }
+        .nav-item.center-btn i {
+            font-size: 1.3rem;
+        }
+
+        .app-main {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 14px;
+            flex: 1;
+        }
+        .page-view {
+            display: none;
+            animation: fadeIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .page-view.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .btn {
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: var(--radius-md);
+            border: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: #fff;
+            box-shadow: 0 4px 15px var(--primary-glow);
+        }
+        .btn-primary:hover {
+            box-shadow: 0 6px 20px var(--primary-glow);
+            transform: translateY(-1px);
+        }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #00ffae, #059669);
+            color: #000;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(0, 255, 174, 0.3);
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #ff4d6d, #dc2626);
+            color: #fff;
+        }
+        .btn-sm {
+            padding: 7px 12px;
+            font-size: 0.75rem;
+            border-radius: var(--radius-sm);
+            width: auto;
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(0);
+            animation: rippleAnim 0.6s linear;
+            pointer-events: none;
+        }
+        @keyframes rippleAnim {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        .input-box {
+            width: 100%;
+            padding: 12px 14px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            color: var(--text-main);
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+        .input-box:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 12px var(--primary-glow);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .input-box::placeholder {
+            color: var(--text-muted);
+            opacity: 0.6;
+        }
+        .input-box:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .input-group {
+            position: relative;
+        }
+        .input-group .input-box {
+            padding-right: 45px;
+        }
+        .input-icon-right {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .badge {
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            display: inline-block;
+        }
+        .badge-primary {
+            background: rgba(168, 85, 247, 0.2);
+            color: var(--primary);
+            border: 1px solid var(--border);
+        }
+        .badge-success {
+            background: rgba(0, 255, 174, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(0, 255, 174, 0.3);
+        }
+        .badge-warning {
+            background: rgba(250, 204, 21, 0.15);
+            color: var(--warning);
+            border: 1px solid rgba(250, 204, 21, 0.3);
+        }
+        .badge-danger {
+            background: rgba(255, 77, 109, 0.15);
+            color: var(--danger);
+            border: 1px solid rgba(255, 77, 109, 0.3);
+        }
+        .badge-info {
+            background: rgba(59, 130, 246, 0.15);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+        .badge-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-bar {
+            display: flex;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 4px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            margin-bottom: 16px;
+            gap: 4px;
+            overflow-x: auto;
+        }
+        .tab-item {
+            flex: 1;
+            padding: 8px 10px;
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            min-width: fit-content;
+        }
+        .tab-item.active {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 2px 10px var(--primary-glow);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 3000;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 20px 22px;
+            transform: translateY(100%);
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .modal-overlay.open .modal-container {
+            transform: translateY(0);
+        }
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .modal-close {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: var(--text-main);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 4000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 90%;
+            max-width: 400px;
+            pointer-events: none;
+        }
+        .toast {
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            background: rgba(15, 12, 27, 0.95);
+            border: 1px solid var(--border);
+            color: #fff;
+            font-size: 0.82rem;
+            font-weight: 500;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: toastSlide 0.3s ease forwards;
+            pointer-events: auto;
+        }
+        @keyframes toastSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .toast-success {
+            border-color: var(--success);
+        }
+        .toast-success i {
+            color: var(--success);
+        }
+        .toast-error {
+            border-color: var(--danger);
+        }
+        .toast-error i {
+            color: var(--danger);
+        }
+        .toast-warning {
+            border-color: var(--warning);
+        }
+        .toast-warning i {
+            color: var(--warning);
+        }
+        .toast-info {
+            border-color: var(--info);
+        }
+        .toast-info i {
+            color: var(--info);
+        }
+
+        #loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 5, 7, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 5000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        #loading-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .cyber-spinner {
+            width: 44px;
+            height: 44px;
+            border: 4px solid rgba(168, 85, 247, 0.2);
+            border-top: 4px solid var(--primary);
+            border-right: 4px solid var(--secondary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        #maintenance-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-main);
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            text-align: center;
+        }
+        #maintenance-overlay.active {
+            display: flex;
+        }
+        .maintenance-icon {
+            font-size: 3.5rem;
+            color: var(--warning);
+            margin-bottom: 16px;
+            text-shadow: 0 0 20px rgba(250, 204, 21, 0.4);
+        }
+
+        #auth-page {
+            position: fixed;
+            inset: 0;
+            z-index: 9998;
+            background: var(--bg-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        #auth-page.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.98);
+        }
+        .auth-container {
+            width: 100%;
+            max-width: 400px;
+            padding: 28px 20px;
+            background: var(--bg-glass-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+        }
+        .auth-tabs {
+            display: flex;
+            gap: 6px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 4px;
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+        }
+        .auth-tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .auth-tab.active {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 15px var(--primary-glow);
+        }
+        .auth-form {
+            display: none;
+        }
+        .auth-form.active {
+            display: block;
+        }
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 18px 0;
+        }
+        .auth-divider hr {
+            flex: 1;
+            border: none;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .auth-divider span {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .auth-logo h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .auth-logo p {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-top: 2px;
+        }
+
+        .setting-section {
+            margin-bottom: 16px;
+        }
+        .setting-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: background 0.2s;
+            border: 1px solid transparent;
+        }
+        .setting-item:hover {
+            background: rgba(168, 85, 247, 0.08);
+            border-color: var(--border);
+        }
+        .setting-item .left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .setting-item .left i {
+            font-size: 1.1rem;
+            color: var(--primary);
+            width: 24px;
+            text-align: center;
+        }
+        .setting-item .left div {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .setting-item .left .sub {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+        .setting-item .right {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--radius-sm);
+            margin-bottom: 8px;
+            border-left: 3px solid var(--primary);
+        }
+        .history-item .h-left {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .history-item .h-left .h-title {
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .history-item .h-left .h-sub {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+        .history-item .h-right {
+            text-align: right;
+        }
+        .history-item .h-right .h-amount {
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+        .history-item .h-right .h-status {
+            font-size: 0.6rem;
+        }
+        .history-item.credit {
+            border-left-color: var(--success);
+        }
+        .history-item.credit .h-amount {
+            color: var(--success);
+        }
+        .history-item.debit {
+            border-left-color: var(--danger);
+        }
+        .history-item.debit .h-amount {
+            color: var(--danger);
+        }
+        .history-item.pending {
+            border-left-color: var(--warning);
+        }
+        .history-item.pending .h-amount {
+            color: var(--warning);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 16px;
+            color: var(--text-muted);
+        }
+        .empty-state i {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            opacity: 0.3;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.3s;
+            flex-shrink: 0;
+        }
+        .toggle-switch.active {
+            background: var(--primary);
+        }
+        .toggle-switch .toggle-knob {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: #fff;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+        .toggle-switch.active .toggle-knob {
+            transform: translateX(20px);
+        }
+
+        .tourn-card.live {
+            border-color: var(--danger);
+            animation: pulseGlow 1.5s ease-in-out infinite;
+        }
+        @keyframes pulseGlow {
+            0%,
+            100% {
+                box-shadow: 0 0 10px rgba(255, 77, 109, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 25px rgba(255, 77, 109, 0.5);
+            }
+        }
+
+        .tourn-prize {
+            font-weight: 800;
+            font-size: 1rem;
+            color: var(--success);
+        }
+
+        .ref-status-pending {
+            color: var(--warning);
+        }
+        .ref-status-approved {
+            color: var(--success);
+        }
+        .ref-status-rejected {
+            color: var(--danger);
+        }
+
+        .checkin-claimed {
+            background: rgba(0, 255, 174, 0.1) !important;
+            border-color: var(--success) !important;
+        }
+        .checkin-claimed .day-badge {
+            color: var(--success);
+        }
+        .checkin-unclaimed {
+            background: rgba(0, 0, 0, 0.4) !important;
+            border-color: var(--border) !important;
+        }
+        .checkin-today {
+            border-color: var(--warning) !important;
+            box-shadow: 0 0 12px rgba(250, 204, 21, 0.2);
+        }
+
+        .version-alert {
+            background: rgba(250, 204, 21, 0.1);
+            border: 1px solid rgba(250, 204, 21, 0.3);
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.78rem;
+            color: var(--warning);
+        }
+        .version-alert i {
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 480px) {
+            .brand-logo {
+                font-size: 0.95rem;
+            }
+            .wallet-badge {
+                padding: 4px 10px;
+                font-size: 0.7rem;
+            }
+            .wallet-badge span {
+                font-size: 0.7rem;
+            }
+            .app-main {
+                padding: 10px;
+            }
+            .auth-container {
+                padding: 20px 16px;
+            }
+            .modal-container {
+                padding: 16px 18px;
+            }
+            .drawer {
+                width: 280px;
+                right: -290px;
+            }
+            .drawer.open {
+                right: 0;
+            }
+            .btn {
+                padding: 11px 14px;
+                font-size: 0.82rem;
+            }
+            .nav-item.center-btn {
+                width: 46px;
+                height: 46px;
+            }
+            .nav-item.center-btn i {
+                font-size: 1.1rem;
+            }
+            .nav-item {
+                font-size: 0.55rem;
+            }
+            .nav-item i {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== MAINTENANCE ===== -->
+    <div id="maintenance-overlay">
+        <i class="fa-solid fa-triangle-exclamation maintenance-icon"></i>
+        <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:8px;">SYSTEM UNDER MAINTENANCE</h2>
+        <p id="maintenance-msg" style="color:var(--text-muted);max-width:380px;font-size:0.9rem;line-height:1.6;">We are upgrading system servers. Back shortly!</p>
+    </div>
+
+    <!-- ===== VERSION ALERT ===== -->
+    <div id="version-alert" class="version-alert" style="display:none;">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span id="version-alert-msg">New version available! Please refresh or update the app.</span>
+    </div>
+
+    <!-- ===== LOADING ===== -->
+    <div id="loading-overlay">
+        <div class="cyber-spinner"></div>
+        <div style="font-weight:600;font-size:0.85rem;letter-spacing:1px;color:var(--primary);">CONNECTING TO MAFIYA ENGINE...</div>
+    </div>
+
+    <!-- ===== TOAST ===== -->
+    <div id="toast-container"></div>
+
+    <!-- ===== AUTH PAGE ===== -->
+    <div id="auth-page">
+        <div class="auth-container glass-card">
+            <div class="auth-logo">
+                <h1><i class="fa-solid fa-fire-flame-curved"></i> REWARDS MAFIYA</h1>
+                <p>India's Premier Gaming & Earning Platform</p>
+            </div>
+            <div class="auth-tabs">
+                <div class="auth-tab active" data-tab="login" onclick="switchAuthTab('login')">Sign In</div>
+                <div class="auth-tab" data-tab="signup" onclick="switchAuthTab('signup')">Sign Up</div>
+            </div>
+            <div id="auth-login" class="auth-form active">
+                <form onsubmit="handleEmailSignIn(event)">
+                    <div class="form-group"><label class="form-label">Email Address</label><input type="email" id="signin-email" class="input-box" placeholder="name@example.com" required /></div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <div class="input-group">
+                            <input type="password" id="signin-password" class="input-box" placeholder="••••••••" required />
+                            <i class="fa-solid fa-eye input-icon-right" onclick="togglePasswordVisibility('signin-password', this)"></i>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-right-to-bracket"></i> Sign In</button>
+                </form>
+                <div class="auth-divider"><hr /><span>OR</span><hr /></div>
+                <button class="btn btn-secondary" onclick="handleGoogleSignIn()"><i class="fa-brands fa-google" style="color:#ea4335;"></i> Continue with Google</button>
+            </div>
+            <div id="auth-signup" class="auth-form">
+                <form onsubmit="handleEmailSignUp(event)">
+                    <div class="form-group"><label class="form-label">Full Name</label><input type="text" id="signup-name" class="input-box" placeholder="Rahul Sharma" required /></div>
+                    <div class="form-group"><label class="form-label">Email Address</label><input type="email" id="signup-email" class="input-box" placeholder="rahul@gmail.com" required /></div>
+                    <div class="form-group"><label class="form-label">Free Fire IGN</label><input type="text" id="signup-ff-ign" class="input-box" placeholder="RAHUL_FF_SNIPER" required /></div>
+                    <div class="form-group"><label class="form-label">Free Fire UID</label><input type="text" id="signup-ff-uid" class="input-box" placeholder="9876543210" pattern="[0-9]{8,12}" required /></div>
+                    <div class="form-group">
+                        <label class="form-label">Password (Min 8)</label>
+                        <div class="input-group">
+                            <input type="password" id="signup-password" class="input-box" placeholder="••••••••" minlength="8" required />
+                            <i class="fa-solid fa-eye input-icon-right" onclick="togglePasswordVisibility('signup-password', this)"></i>
+                        </div>
+                    </div>
+                    <div class="form-group"><label class="form-label">Referral Code (Optional)</label><input type="text" id="signup-referral" class="input-box" placeholder="MAFIYA2025" style="text-transform:uppercase;" /></div>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-user-plus"></i> Register Account</button>
+                </form>
+                <div class="auth-divider"><hr /><span>OR</span><hr /></div>
+                <button class="btn btn-secondary" onclick="handleGoogleSignIn()"><i class="fa-brands fa-google" style="color:#ea4335;"></i> Continue with Google</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== HEADER ===== -->
+    <header class="app-header glass-nav" id="app-header">
+        <div class="brand-logo" onclick="navigateTo('page-home')"><i class="fa-solid fa-fire-flame-curved"></i> REWARDS MAFIYA</div>
+        <div class="header-actions">
+            <div class="wallet-badge" onclick="navigateTo('page-wallet')">
+                <i class="fa-solid fa-wallet glow-text" style="color:var(--primary);"></i>
+                <span id="header-balance-val">₹0.00</span>
+                <button class="eye-btn" onclick="event.stopPropagation(); toggleBalanceVisibility()"><i id="balance-eye-icon" class="fa-solid fa-eye"></i></button>
+            </div>
+            <button class="menu-toggle-btn" onclick="toggleDrawer(true)"><i class="fa-solid fa-bars-staggered"></i></button>
+        </div>
+    </header>
+
+    <!-- ===== DRAWER ===== -->
+    <div class="drawer-overlay" id="drawer-overlay" onclick="toggleDrawer(false)"></div>
+    <aside class="drawer" id="side-drawer">
+        <div class="drawer-header">
+            <div class="user-profile-preview">
+                <div class="avatar-box" id="drawer-avatar">U</div>
+                <div class="user-info-meta">
+                    <div class="user-name" id="drawer-user-name">Gamer User</div>
+                    <div class="user-email" id="drawer-user-email">user@rewardsmafiya.com</div>
+                </div>
+            </div>
+            <button class="modal-close" onclick="toggleDrawer(false)"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="drawer-nav">
+            <div class="drawer-link" onclick="navigateTo('page-home'); toggleDrawer(false);"><i class="fa-solid fa-house"></i> Home Dashboard</div>
+            <div class="drawer-link" onclick="navigateTo('page-tournaments'); toggleDrawer(false);"><i class="fa-solid fa-gamepad"></i> Gaming Arena</div>
+            <div class="drawer-link" onclick="navigateTo('page-tasks'); toggleDrawer(false);"><i class="fa-solid fa-list-check"></i> Tasks & Earnings</div>
+            <div class="drawer-link" onclick="navigateTo('page-referral'); toggleDrawer(false);"><i class="fa-solid fa-users"></i> Refer & Earn</div>
+            <div class="drawer-link" onclick="navigateTo('page-wallet'); toggleDrawer(false);"><i class="fa-solid fa-wallet"></i> Wallet & Passbook</div>
+            <div class="drawer-link" onclick="navigateTo('page-promo'); toggleDrawer(false);"><i class="fa-solid fa-ticket"></i> Redeem Promo Code</div>
+            <div class="drawer-link" onclick="navigateTo('page-support'); toggleDrawer(false);"><i class="fa-solid fa-headset"></i> Support & Helpdesk</div>
+            <div class="drawer-link" onclick="navigateTo('page-profile'); toggleDrawer(false);"><i class="fa-solid fa-user"></i> My Profile</div>
+            <div class="drawer-link" onclick="navigateTo('page-history'); toggleDrawer(false);"><i class="fa-solid fa-clock-rotate-left"></i> History</div>
+            <div class="drawer-link" onclick="navigateTo('page-settings'); toggleDrawer(false);"><i class="fa-solid fa-gear"></i> Settings</div>
+        </div>
+        <div class="drawer-footer">
+            <button class="btn btn-secondary" onclick="handleSignOut()"><i class="fa-solid fa-right-from-bracket" style="color:var(--danger);"></i> Sign Out</button>
+        </div>
+    </aside>
+
+    <!-- ===== BOTTOM NAV ===== -->
+    <nav class="bottom-nav" id="bottom-nav">
+        <div class="nav-item active" id="nav-home" onclick="navigateTo('page-home')"><i class="fa-solid fa-house"></i><span>Home</span></div>
+        <div class="nav-item" id="nav-tournaments" onclick="navigateTo('page-tournaments')"><i class="fa-solid fa-trophy"></i><span>Arena</span></div>
+        <div class="nav-item center-btn" id="nav-tasks" onclick="navigateTo('page-tasks')"><i class="fa-solid fa-bolt"></i></div>
+        <div class="nav-item" id="nav-referral" onclick="navigateTo('page-referral')"><i class="fa-solid fa-user-plus"></i><span>Refer</span></div>
+        <div class="nav-item" id="nav-wallet" onclick="navigateTo('page-wallet')"><i class="fa-solid fa-wallet"></i><span>Wallet</span></div>
+    </nav>
+
+    <!-- ===== APP MAIN ===== -->
+    <main class="app-main">
+
+        <!-- ===== HOME ===== -->
+        <section id="page-home" class="page-view active">
+            <div class="glass-card" style="padding:16px;margin-bottom:14px;position:relative;overflow:hidden;">
+                <div style="position:absolute;right:-20px;top:-20px;font-size:6rem;color:rgba(168,85,247,0.05);pointer-events:none;"><i class="fa-solid fa-gamepad"></i></div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                    <div><div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Welcome Back</div>
+                        <div id="home-user-name" style="font-size:1.1rem;font-weight:700;" class="glow-text">Gamer</div>
+                    </div>
+                    <span id="home-vip-badge" class="badge badge-primary">VIP BRONZE</span>
+                </div>
+                <div style="margin-top:8px;">
+                    <div style="display:flex;justify-content:space-between;font-size:0.7rem;margin-bottom:3px;font-weight:500;">
+                        <span style="color:var(--text-muted);">Player Level <strong id="home-user-level" style="color:#fff;">Lvl 1</strong></span>
+                        <span style="color:var(--primary);" id="home-user-xp">100 XP</span>
+                    </div>
+                    <div style="width:100%;height:6px;background:rgba(255,255,255,0.08);border-radius:10px;overflow:hidden;">
+                        <div id="home-xp-bar" style="width:10%;height:100%;background:linear-gradient(90deg,var(--primary),var(--secondary));border-radius:10px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;">
+                <div class="glass-card" onclick="openDailyCheckinModal()" style="padding:14px;cursor:pointer;display:flex;align-items:center;gap:10px;">
+                    <div style="width:38px;height:38px;border-radius:10px;background:rgba(250,204,21,0.15);border:1px solid rgba(250,204,21,0.3);display:flex;align-items:center;justify-content:center;color:var(--warning);font-size:1rem;"><i class="fa-solid fa-calendar-check"></i></div>
+                    <div><div style="font-size:0.8rem;font-weight:700;">Daily Bonus</div><div style="font-size:0.65rem;color:var(--text-muted);">Claim Coins</div></div>
+                </div>
+                <div class="glass-card" onclick="navigateTo('page-tournaments')" style="padding:14px;cursor:pointer;display:flex;align-items:center;gap:10px;">
+                    <div style="width:38px;height:38px;border-radius:10px;background:rgba(168,85,247,0.15);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:1rem;"><i class="fa-solid fa-trophy"></i></div>
+                    <div><div style="font-size:0.8rem;font-weight:700;">Arena</div><div style="font-size:0.65rem;color:var(--text-muted);">Play & Win</div></div>
+                </div>
+                <div class="glass-card" onclick="navigateTo('page-tasks')" style="padding:14px;cursor:pointer;display:flex;align-items:center;gap:10px;">
+                    <div style="width:38px;height:38px;border-radius:10px;background:rgba(0,255,174,0.15);border:1px solid rgba(0,255,174,0.3);display:flex;align-items:center;justify-content:center;color:var(--success);font-size:1rem;"><i class="fa-solid fa-list-check"></i></div>
+                    <div><div style="font-size:0.8rem;font-weight:700;">Tasks</div><div style="font-size:0.65rem;color:var(--text-muted);">Earn ₹10+</div></div>
+                </div>
+                <div class="glass-card" onclick="navigateTo('page-referral')" style="padding:14px;cursor:pointer;display:flex;align-items:center;gap:10px;">
+                    <div style="width:38px;height:38px;border-radius:10px;background:rgba(236,72,153,0.15);border:1px solid rgba(236,72,153,0.3);display:flex;align-items:center;justify-content:center;color:var(--secondary);font-size:1rem;"><i class="fa-solid fa-user-plus"></i></div>
+                    <div><div style="font-size:0.8rem;font-weight:700;">Refer</div><div style="font-size:0.65rem;color:var(--text-muted);">₹50 / Friend</div></div>
+                </div>
+            </div>
+
+            <div class="glass-card" style="padding:14px;margin-bottom:16px;">
+                <div class="card-title"><i class="fa-solid fa-chart-line" style="color:var(--primary);"></i> Career Stats</div>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-top:8px;">
+                    <div style="background:rgba(0,0,0,0.3);padding:8px;border-radius:var(--radius-sm);">
+                        <div id="stat-total-winnings" style="font-weight:700;font-size:0.95rem;color:var(--success);">₹0</div>
+                        <div style="font-size:0.6rem;color:var(--text-muted);">Winnings</div>
+                    </div>
+                    <div style="background:rgba(0,0,0,0.3);padding:8px;border-radius:var(--radius-sm);">
+                        <div id="stat-task-earnings" style="font-weight:700;font-size:0.95rem;color:var(--info);">₹0</div>
+                        <div style="font-size:0.6rem;color:var(--text-muted);">Task Rewards</div>
+                    </div>
+                    <div style="background:rgba(0,0,0,0.3);padding:8px;border-radius:var(--radius-sm);">
+                        <div id="stat-referral-earnings" style="font-weight:700;font-size:0.95rem;color:var(--secondary);">₹0</div>
+                        <div style="font-size:0.6rem;color:var(--text-muted);">Ref Earnings</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card" style="padding:14px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                    <div class="card-title" style="margin-bottom:0;"><i class="fa-solid fa-clock-rotate-left" style="color:var(--primary);"></i> Recent Activity</div>
+                    <a href="#" onclick="navigateTo('page-history')" style="color:var(--primary);font-size:0.7rem;text-decoration:none;">View All</a>
+                </div>
+                <div id="home-recent-txns" style="display:flex;flex-direction:column;gap:8px;">
+                    <div style="text-align:center;color:var(--text-muted);padding:12px;font-size:0.78rem;">No recent transactions</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== TOURNAMENTS ===== -->
+        <section id="page-tournaments" class="page-view">
+            <div style="margin-bottom:14px;"><h2 style="font-size:1.2rem;font-weight:800;" class="glow-text">Free Fire Arena</h2><p style="color:var(--text-muted);font-size:0.78rem;">Join custom matches & win cash prizes</p></div>
+            <div class="tab-bar" id="tourn-tabs">
+                <div class="tab-item active" data-tab="all" onclick="filterTournaments('all', this)">All</div>
+                <div class="tab-item" data-tab="upcoming" onclick="filterTournaments('upcoming', this)">Upcoming</div>
+                <div class="tab-item" data-tab="live" onclick="filterTournaments('live', this)">Live</div>
+                <div class="tab-item" data-tab="completed" onclick="filterTournaments('completed', this)">Completed</div>
+            </div>
+            <div id="tournaments-container" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </section>
+
+        <!-- ===== TASKS ===== -->
+        <section id="page-tasks" class="page-view">
+            <div style="margin-bottom:14px;">
+                <h2 style="font-size:1.2rem;font-weight:800;" class="glow-text">Tasks & Offers</h2>
+                <p style="color:var(--text-muted);font-size:0.78rem;">Complete tasks, submit proof, and earn real cash rewards</p>
+            </div>
+
+            <div class="tab-bar" id="task-tabs">
+                <div class="tab-item active" data-tab="available" onclick="switchTaskTab('available', this)">Available</div>
+                <div class="tab-item" data-tab="submitted" onclick="switchTaskTab('submitted', this)">Submitted</div>
+                <div class="tab-item" data-tab="completed" onclick="switchTaskTab('completed', this)">Completed</div>
+            </div>
+
+            <div id="tasks-container" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </section>
+
+        <!-- ===== REFERRAL ===== -->
+        <section id="page-referral" class="page-view">
+            <div class="glass-card" style="padding:20px;text-align:center;margin-bottom:16px;">
+                <i class="fa-solid fa-gift glow-text" style="font-size:2.5rem;color:var(--secondary);margin-bottom:10px;"></i>
+                <h2 style="font-size:1.2rem;font-weight:800;">Refer Friends & Earn</h2>
+                <p style="color:var(--text-muted);font-size:0.8rem;margin-top:4px;line-height:1.5;">Get <strong style="color:var(--success);">₹50 Bonus</strong> for every gamer who signs up using your unique referral code!</p>
+                <div style="background:rgba(0,0,0,0.5);border:2px dashed var(--primary);border-radius:var(--radius-md);padding:12px;margin:16px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                    <div style="text-align:left;"><div style="font-size:0.65rem;color:var(--text-muted);">YOUR REFERRAL CODE</div><div id="user-ref-code" style="font-weight:800;font-size:1.1rem;letter-spacing:2px;color:#fff;">LOADING...</div></div>
+                    <button class="btn btn-primary btn-sm" style="width:auto;" onclick="copyReferralCode()"><i class="fa-solid fa-copy"></i> Copy</button>
+                </div>
+                <button class="btn btn-success" onclick="shareReferralLink()"><i class="fa-solid fa-share-nodes"></i> Share via WhatsApp / Apps</button>
+            </div>
+            <div class="glass-card" style="padding:14px;">
+                <div class="card-title"><i class="fa-solid fa-users" style="color:var(--primary);"></i> Referred Gamers</div>
+                <div id="referrals-feed-container" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;"></div>
+            </div>
+        </section>
+
+        <!-- ===== WALLET ===== -->
+        <section id="page-wallet" class="page-view">
+            <div style="margin-bottom:14px;"><h2 style="font-size:1.2rem;font-weight:800;" class="glow-text">Wallet Hub</h2><p style="color:var(--text-muted);font-size:0.78rem;">Manage your deposits, winnings, and payouts</p></div>
+            <div class="glass-card" style="padding:16px;margin-bottom:16px;background:linear-gradient(135deg,rgba(25,18,48,0.9),rgba(168,85,247,0.15));border:1px solid var(--primary-glow);">
+                <div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Total Wallet Balance</div>
+                <div id="wallet-total-balance" style="font-size:1.8rem;font-weight:800;margin:2px 0 12px 0;" class="glow-text">₹0.00</div>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:rgba(0,0,0,0.4);padding:10px;border-radius:var(--radius-sm);border:1px solid rgba(255,255,255,0.05);">
+                    <div><div style="font-size:0.6rem;color:var(--text-muted);">DEPOSIT</div><div id="wallet-deposit-balance" style="font-weight:700;font-size:0.85rem;color:#fff;">₹0</div></div>
+                    <div><div style="font-size:0.6rem;color:var(--text-muted);">WINNINGS</div><div id="wallet-winning-balance" style="font-weight:700;font-size:0.85rem;color:var(--success);">₹0</div></div>
+                    <div><div style="font-size:0.6rem;color:var(--text-muted);">BONUS</div><div id="wallet-bonus-balance" style="font-weight:700;font-size:0.85rem;color:var(--warning);">₹0</div></div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
+                    <button class="btn btn-success btn-sm" onclick="navigateTo('page-deposit')"><i class="fa-solid fa-plus-circle"></i> Deposit</button>
+                    <button class="btn btn-primary btn-sm" onclick="navigateTo('page-withdraw')"><i class="fa-solid fa-arrow-up-right-from-circle"></i> Withdraw</button>
+                </div>
+            </div>
+            <div class="glass-card" style="padding:14px;">
+                <div class="card-title"><i class="fa-solid fa-receipt" style="color:var(--primary);"></i> Transaction History</div>
+                <div id="wallet-transactions-list" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;"></div>
+            </div>
+        </section>
+
+        <!-- ===== DEPOSIT ===== -->
+        <section id="page-deposit" class="page-view">
+            <div style="margin-bottom:14px;display:flex;align-items:center;gap:10px;">
+                <button class="modal-close" onclick="navigateTo('page-wallet')"><i class="fa-solid fa-arrow-left"></i></button>
+                <div><h2 style="font-size:1.1rem;font-weight:800;">Add Deposit Cash</h2><p style="color:var(--text-muted);font-size:0.75rem;">Pay via any UPI App</p></div>
+            </div>
+            <div class="glass-card" style="padding:16px;text-align:center;margin-bottom:16px;">
+                <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:8px;">SCAN QR TO PAY</div>
+                <div style="background:#fff;padding:8px;border-radius:var(--radius-md);display:inline-block;margin-bottom:12px;">
+                    <img id="deposit-qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=upi://pay?pa=rewardsmafiya@icici&pn=Rewards+Mafiya&cu=INR" alt="UPI QR" style="width:140px;height:140px;display:block;" />
+                </div>
+                <div style="background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:var(--radius-md);padding:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                    <div style="text-align:left;overflow:hidden;"><div style="font-size:0.6rem;color:var(--text-muted);">ADMIN UPI ID</div><div id="deposit-upi-id" style="font-weight:700;font-size:0.85rem;color:var(--success);word-break:break-all;">rewardsmafiya@icici</div></div>
+                    <button class="btn btn-secondary btn-sm" style="width:auto;" onclick="copyDepositUpi()"><i class="fa-solid fa-copy"></i> Copy</button>
+                </div>
+            </div>
+            <div class="glass-card" style="padding:16px;">
+                <form id="form-deposit" onsubmit="handleDepositSubmit(event)">
+                    <div class="form-group"><label class="form-label">Deposit Amount (₹)</label><input type="number" id="deposit-amount" class="input-box" placeholder="e.g. 100" min="10" required /></div>
+                    <div class="form-group"><label class="form-label">12-Digit UPI Ref / UTR Number</label><input type="text" id="deposit-utr" class="input-box" placeholder="e.g. 620199881122" pattern="[0-9]{12}" required /></div>
+                    <div class="form-group"><label class="form-label">Payment Screenshot Proof</label><input type="file" id="deposit-screenshot" class="input-box" accept="image/*" required /></div>
+                    <button type="submit" class="btn btn-success"><i class="fa-solid fa-paper-plane"></i> Submit Deposit Request</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ===== WITHDRAW ===== -->
+        <section id="page-withdraw" class="page-view">
+            <div style="margin-bottom:14px;display:flex;align-items:center;gap:10px;">
+                <button class="modal-close" onclick="navigateTo('page-wallet')"><i class="fa-solid fa-arrow-left"></i></button>
+                <div><h2 style="font-size:1.1rem;font-weight:800;">Request Payout</h2><p style="color:var(--text-muted);font-size:0.75rem;">Transfer winning balance to Bank or UPI</p></div>
+            </div>
+            <div class="glass-card" style="padding:14px;margin-bottom:16px;border-left:4px solid var(--success);">
+                <div style="font-size:0.7rem;color:var(--text-muted);">WITHDRAWABLE WINNING BALANCE</div>
+                <div id="withdraw-winning-avail" style="font-weight:800;font-size:1.3rem;color:var(--success);">₹0.00</div>
+                <div style="font-size:0.65rem;color:var(--text-muted);margin-top:2px;">Min Withdrawal: <strong id="withdraw-min-limit" style="color:#fff;">₹10</strong></div>
+            </div>
+            <div class="glass-card" style="padding:16px;">
+                <form id="form-withdraw" onsubmit="handleWithdrawalSubmit(event)">
+                    <div class="form-group"><label class="form-label">Select Payout Method</label>
+                        <select id="withdraw-method" class="input-box" onchange="toggleWithdrawMethodFields(this.value)">
+                            <option value="upi">UPI Transfer (Instant / 24 hrs)</option>
+                            <option value="bank">Direct Bank Transfer (NEFT/IMPS)</option>
+                        </select>
+                    </div>
+                    <div id="withdraw-upi-group">
+                        <div class="form-group"><label class="form-label">UPI ID (VPA)</label><input type="text" id="withdraw-upi-id" class="input-box" placeholder="rahul@okicici" /></div>
+                        <div class="form-group"><label class="form-label">Account Holder Name</label><input type="text" id="withdraw-upi-name" class="input-box" placeholder="Rahul Sharma" /></div>
+                    </div>
+                    <div id="withdraw-bank-group" style="display:none;">
+                        <div class="form-group"><label class="form-label">Account Holder Name</label><input type="text" id="withdraw-bank-name" class="input-box" placeholder="Rahul Sharma" /></div>
+                        <div class="form-group"><label class="form-label">Bank Name</label><input type="text" id="withdraw-bank-bname" class="input-box" placeholder="State Bank of India" /></div>
+                        <div class="form-group"><label class="form-label">Bank Account Number</label><input type="text" id="withdraw-bank-acc" class="input-box" placeholder="334455667788" /></div>
+                        <div class="form-group"><label class="form-label">IFSC Code</label><input type="text" id="withdraw-bank-ifsc" class="input-box" placeholder="SBIN0001234" style="text-transform:uppercase;" /></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">Withdrawal Amount (₹)</label><input type="number" id="withdraw-amount" class="input-box" placeholder="100" min="10" oninput="updateWithdrawFeePreview(this.value)" required /></div>
+                    <div style="background:rgba(0,0,0,0.4);padding:10px;border-radius:var(--radius-sm);font-size:0.75rem;margin-bottom:14px;display:flex;flex-direction:column;gap:4px;">
+                        <div style="display:flex;justify-content:space-between;color:var(--text-muted);"><span>Admin Fee (<span id="withdraw-fee-percent">2</span>%):</span><span id="withdraw-fee-deducted" style="color:var(--danger);">- ₹0.00</span></div>
+                        <div style="display:flex;justify-content:space-between;font-weight:700;color:#fff;border-top:1px dashed rgba(255,255,255,0.1);padding-top:4px;"><span>Net Amount Credited:</span><span id="withdraw-net-amount" style="color:var(--success);">₹0.00</span></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> Submit Payout Request</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ===== PROMO ===== -->
+        <section id="page-promo" class="page-view">
+            <div style="margin-bottom:14px;"><h2 style="font-size:1.2rem;font-weight:800;" class="glow-text">Redeem Coupon</h2><p style="color:var(--text-muted);font-size:0.78rem;">Enter promo code to claim bonus cash rewards</p></div>
+            <div class="glass-card" style="padding:18px;margin-bottom:16px;">
+                <form id="form-promo" onsubmit="handleRedeemPromo(event)">
+                    <div class="form-group"><label class="form-label">Enter Promo Code</label><input type="text" id="promo-code-input" class="input-box" placeholder="WELCOME100" style="text-transform:uppercase;font-weight:700;letter-spacing:1px;" required /></div>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-gift"></i> Apply Code</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ===== SUPPORT ===== -->
+        <section id="page-support" class="page-view">
+            <div style="margin-bottom:14px;"><h2 style="font-size:1.2rem;font-weight:800;" class="glow-text">Support Center</h2><p style="color:var(--text-muted);font-size:0.78rem;">Have questions or match disputes? Contact us 24/7</p></div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;">
+                <a id="support-whatsapp-btn" href="#" target="_blank" class="glass-card" style="padding:12px;text-align:center;text-decoration:none;color:#fff;"><i class="fa-brands fa-whatsapp" style="font-size:1.5rem;color:#25d366;margin-bottom:4px;"></i><div style="font-size:0.7rem;font-weight:600;">WhatsApp</div></a>
+                <a id="support-telegram-btn" href="#" target="_blank" class="glass-card" style="padding:12px;text-align:center;text-decoration:none;color:#fff;"><i class="fa-brands fa-telegram" style="font-size:1.5rem;color:#0088cc;margin-bottom:4px;"></i><div style="font-size:0.7rem;font-weight:600;">Telegram</div></a>
+                <a id="support-email-btn" href="#" target="_blank" class="glass-card" style="padding:12px;text-align:center;text-decoration:none;color:#fff;"><i class="fa-solid fa-envelope" style="font-size:1.5rem;color:var(--secondary);margin-bottom:4px;"></i><div style="font-size:0.7rem;font-weight:600;">Email</div></a>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                <div style="font-weight:700;font-size:0.9rem;"><i class="fa-solid fa-headset" style="color:var(--primary);"></i> Support Tickets</div>
+                <button class="btn btn-primary btn-sm" style="width:auto;" onclick="openModal('modal-create-ticket')"><i class="fa-solid fa-plus"></i> New Ticket</button>
+            </div>
+            <div id="support-tickets-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </section>
+
+        <!-- ===== PROFILE ===== -->
+        <section id="page-profile" class="page-view">
+            <div style="margin-bottom:14px;display:flex;align-items:center;gap:10px;">
+                <button class="modal-close" onclick="navigateTo('page-home')"><i class="fa-solid fa-arrow-left"></i></button>
+                <div><h2 style="font-size:1.1rem;font-weight:800;">My Profile</h2><p style="color:var(--text-muted);font-size:0.75rem;">Manage your gaming identity & account</p></div>
+            </div>
+            <div class="glass-card" style="padding:16px;text-align:center;margin-bottom:16px;">
+                <div style="width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:700;box-shadow:0 0 30px var(--primary-glow);" id="profile-avatar">U</div>
+                <div id="profile-name" style="font-size:1.1rem;font-weight:700;">Gamer User</div>
+                <div id="profile-email" style="font-size:0.8rem;color:var(--text-muted);">user@rewardsmafiya.com</div>
+                <div style="display:flex;justify-content:center;gap:12px;margin-top:8px;">
+                    <span class="badge badge-primary" id="profile-vip">VIP BRONZE</span>
+                    <span class="badge badge-success" id="profile-level">Level 1</span>
+                </div>
+                <div style="margin-top:12px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
+                    <button class="btn btn-secondary btn-sm" style="width:auto;" onclick="navigateTo('page-wallet')"><i class="fa-solid fa-wallet"></i> Wallet</button>
+                    <button class="btn btn-secondary btn-sm" style="width:auto;" onclick="navigateTo('page-history')"><i class="fa-solid fa-clock-rotate-left"></i> History</button>
+                    <button class="btn btn-secondary btn-sm" style="width:auto;" onclick="navigateTo('page-referral')"><i class="fa-solid fa-user-plus"></i> Refer</button>
+                    <button class="btn btn-secondary btn-sm" style="width:auto;" onclick="navigateTo('page-settings')"><i class="fa-solid fa-gear"></i> Settings</button>
+                </div>
+            </div>
+            <div class="glass-card" style="padding:14px;">
+                <div class="card-title"><i class="fa-solid fa-chart-simple" style="color:var(--primary);"></i> Gaming Stats</div>
+                <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+                    <div style="background:rgba(0,0,0,0.3);padding:10px;border-radius:var(--radius-sm);text-align:center;">
+                        <div style="font-size:0.65rem;color:var(--text-muted);">FF UID</div>
+                        <div id="profile-ff-uid" style="font-weight:700;font-size:0.85rem;">---</div>
+                    </div>
+                    <div style="background:rgba(0,0,0,0.3);padding:10px;border-radius:var(--radius-sm);text-align:center;">
+                        <div style="font-size:0.65rem;color:var(--text-muted);">FF IGN</div>
+                        <div id="profile-ff-ign" style="font-weight:700;font-size:0.85rem;">---</div>
+                    </div>
+                    <div style="background:rgba(0,0,0,0.3);padding:10px;border-radius:var(--radius-sm);text-align:center;">
+                        <div style="font-size:0.65rem;color:var(--text-muted);">Total Matches</div>
+                        <div id="profile-total-matches" style="font-weight:700;font-size:0.85rem;">0</div>
+                    </div>
+                    <div style="background:rgba(0,0,0,0.3);padding:10px;border-radius:var(--radius-sm);text-align:center;">
+                        <div style="font-size:0.65rem;color:var(--text-muted);">Referral Code</div>
+                        <div id="profile-ref-code" style="font-weight:700;font-size:0.85rem;">---</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== HISTORY ===== -->
+        <section id="page-history" class="page-view">
+            <div style="margin-bottom:14px;display:flex;align-items:center;gap:10px;">
+                <button class="modal-close" onclick="navigateTo('page-profile')"><i class="fa-solid fa-arrow-left"></i></button>
+                <div><h2 style="font-size:1.1rem;font-weight:800;">History</h2><p style="color:var(--text-muted);font-size:0.75rem;">Your complete activity log</p></div>
+            </div>
+
+            <div class="tab-bar" id="history-tabs">
+                <div class="tab-item active" data-tab="transactions" onclick="switchHistoryTab('transactions', this)">Transactions</div>
+                <div class="tab-item" data-tab="tournaments" onclick="switchHistoryTab('tournaments', this)">Matches</div>
+                <div class="tab-item" data-tab="tasks" onclick="switchHistoryTab('tasks', this)">Tasks</div>
+                <div class="tab-item" data-tab="referrals" onclick="switchHistoryTab('referrals', this)">Referrals</div>
+                <div class="tab-item" data-tab="withdraws" onclick="switchHistoryTab('withdraws', this)">Withdrawals</div>
+            </div>
+
+            <div id="history-container" style="display:flex;flex-direction:column;gap:8px;">
+                <div style="text-align:center;color:var(--text-muted);padding:20px;font-size:0.8rem;">Loading history...</div>
+            </div>
+        </section>
+
+        <!-- ===== SETTINGS ===== -->
+        <section id="page-settings" class="page-view">
+            <div style="margin-bottom:14px;display:flex;align-items:center;gap:10px;">
+                <button class="modal-close" onclick="navigateTo('page-profile')"><i class="fa-solid fa-arrow-left"></i></button>
+                <div><h2 style="font-size:1.1rem;font-weight:800;">Settings</h2><p style="color:var(--text-muted);font-size:0.75rem;">Manage your account preferences</p></div>
+            </div>
+
+            <div class="glass-card" style="padding:14px;margin-bottom:14px;">
+                <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">Account</div>
+                <div class="setting-item" onclick="openEditProfileModal()">
+                    <div class="left"><i class="fa-solid fa-user-pen"></i><div>Edit Profile <div class="sub">Change name, email, FF details</div></div></div>
+                    <div class="right"><i class="fa-solid fa-chevron-right"></i></div>
+                </div>
+                <div class="setting-item" onclick="openChangePasswordModal()">
+                    <div class="left"><i class="fa-solid fa-key"></i><div>Change Password <div class="sub">Update your login password</div></div></div>
+                    <div class="right"><i class="fa-solid fa-chevron-right"></i></div>
+                </div>
+                <div class="setting-item" onclick="openChangePhoneModal()">
+                    <div class="left"><i class="fa-solid fa-phone"></i><div>Phone Number <div class="sub">Add or update phone</div></div></div>
+                    <div class="right"><i class="fa-solid fa-chevron-right"></i></div>
+                </div>
+            </div>
+
+            <div class="glass-card" style="padding:14px;margin-bottom:14px;">
+                <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">Preferences</div>
+                <div class="setting-item" onclick="toggleSetting('notifications')">
+                    <div class="left"><i class="fa-solid fa-bell"></i><div>Push Notifications <div class="sub">Get alerts about matches & rewards</div></div></div>
+                    <div class="right"><div class="toggle-switch active" id="toggle-notifications" onclick="event.stopPropagation(); toggleSetting('notifications')"><div class="toggle-knob"></div></div></div>
+                </div>
+                <div class="setting-item" onclick="toggleSetting('sound')">
+                    <div class="left"><i class="fa-solid fa-volume-high"></i><div>Sound Effects <div class="sub">Play sounds on actions</div></div></div>
+                    <div class="right"><div class="toggle-switch" id="toggle-sound" onclick="event.stopPropagation(); toggleSetting('sound')"><div class="toggle-knob"></div></div></div>
+                </div>
+                <div class="setting-item" onclick="toggleTheme()">
+                    <div class="left"><i class="fa-solid fa-palette"></i><div>Theme <div class="sub">Switch between dark and light</div></div></div>
+                    <div class="right"><span id="theme-label">Dark</span></div>
+                </div>
+            </div>
+
+            <div class="glass-card" style="padding:14px;margin-bottom:14px;">
+                <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">Privacy & Security</div>
+                <div class="setting-item" onclick="showToast('Two-factor authentication coming soon!', 'info')">
+                    <div class="left"><i class="fa-solid fa-shield-halved"></i><div>2FA Authentication <div class="sub">Extra security layer</div></div></div>
+                    <div class="right"><i class="fa-solid fa-chevron-right"></i></div>
+                </div>
+                <div class="setting-item" onclick="openSessionsModal()">
+                    <div class="left"><i class="fa-solid fa-laptop"></i><div>Active Sessions <div class="sub">Manage logged-in devices</div></div></div>
+                    <div class="right"><i class="fa-solid fa-chevron-right"></i></div>
+                </div>
+                <div class="setting-item" onclick="if(confirm('Delete all your data? This cannot be undone.')){showToast('Account deletion request submitted.','warning');}">
+                    <div class="left"><i class="fa-solid fa-trash-can" style="color:var(--danger);"></i><div style="color:var(--danger);">Delete Account <div class="sub">Permanently remove data</div></div></div>
+                    <div class="right"><i class="fa-solid fa-chevron-right"></i></div>
+                </div>
+            </div>
+
+            <div class="glass-card" style="padding:14px;">
+                <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">About</div>
+                <div class="setting-item" onclick="showToast('Rewards Mafiya v2.0 • India\'s Premier Gaming Platform', 'info')">
+                    <div class="left"><i class="fa-solid fa-circle-info"></i><div>Version <div class="sub" id="app-version-display">v2.0.0</div></div></div>
+                    <div class="right"><i class="fa-solid fa-chevron-right"></i></div>
+                </div>
+                <div class="setting-item" onclick="showToast('Made with ❤️ in India', 'info')">
+                    <div class="left"><i class="fa-solid fa-heart" style="color:var(--secondary);"></i><div>Made with Love <div class="sub">Powered by Mafiya Tech</div></div></div>
+                    <div class="right"><i class="fa-solid fa-chevron-right"></i></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===== MODALS ===== -->
+
+    <!-- Daily Checkin -->
+    <div class="modal-overlay" id="modal-daily-checkin">
+        <div class="modal-container">
+            <div class="modal-header"><div style="font-size:1rem;font-weight:700;"><i class="fa-solid fa-calendar-day" style="color:var(--warning);"></i> Daily Check-In Bonus</div><button class="modal-close" onclick="closeModal('modal-daily-checkin')"><i class="fa-solid fa-xmark"></i></button></div>
+            <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:14px;">Claim your daily login reward coins!</p>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;" id="checkin-days-grid"></div>
+            <button id="btn-claim-daily" class="btn btn-success" onclick="handleClaimDailyCheckin()"><i class="fa-solid fa-coins"></i> Claim Today's Reward</button>
+        </div>
+    </div>
+
+    <!-- Tournament Join -->
+    <div class="modal-overlay" id="modal-tournament-join">
+        <div class="modal-container">
+            <div class="modal-header"><div id="tourn-modal-title" style="font-size:1rem;font-weight:700;">Match Details</div><button class="modal-close" onclick="closeModal('modal-tournament-join')"><i class="fa-solid fa-xmark"></i></button></div>
+            <div id="tourn-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Task Submit -->
+    <div class="modal-overlay" id="modal-task-submit">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div id="task-modal-title" style="font-size:1rem;font-weight:700;">Submit Task Proof</div>
+                <button class="modal-close" onclick="closeModal('modal-task-submit')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="task-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Create Ticket -->
+    <div class="modal-overlay" id="modal-create-ticket">
+        <div class="modal-container">
+            <div class="modal-header"><div style="font-size:1rem;font-weight:700;">Create Support Ticket</div><button class="modal-close" onclick="closeModal('modal-create-ticket')"><i class="fa-solid fa-xmark"></i></button></div>
+            <form id="form-create-ticket" onsubmit="handleCreateSupportTicket(event)">
+                <div class="form-group"><label class="form-label">Issue Category</label>
+                    <select id="ticket-category" class="input-box">
+                        <option value="tournament_issue">Tournament / Match Room Issue</option>
+                        <option value="deposit_issue">Deposit Payment Issue</option>
+                        <option value="withdrawal_issue">Withdrawal Payout Issue</option>
+                        <option value="task_issue">Task Reward Dispute</option>
+                        <option value="account_issue">Account & Other Queries</option>
+                    </select>
+                </div>
+                <div class="form-group"><label class="form-label">Subject</label><input type="text" id="ticket-subject" class="input-box" placeholder="Brief summary" required /></div>
+                <div class="form-group"><label class="form-label">Detailed Description</label><textarea id="ticket-message" class="input-box" rows="4" placeholder="Describe your issue..." required></textarea></div>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> Submit Ticket</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div class="modal-overlay" id="modal-edit-profile">
+        <div class="modal-container">
+            <div class="modal-header"><div style="font-size:1rem;font-weight:700;"><i class="fa-solid fa-user-pen" style="color:var(--primary);"></i> Edit Profile</div><button class="modal-close" onclick="closeModal('modal-edit-profile')"><i class="fa-solid fa-xmark"></i></button></div>
+            <form id="form-edit-profile" onsubmit="handleEditProfile(event)">
+                <div class="form-group"><label class="form-label">Full Name</label><input type="text" id="edit-profile-name" class="input-box" placeholder="Your full name" required /></div>
+                <div class="form-group"><label class="form-label">Email Address</label><input type="email" id="edit-profile-email" class="input-box" placeholder="email@example.com" required /></div>
+                <div class="form-group"><label class="form-label">Phone Number</label><input type="tel" id="edit-profile-phone" class="input-box" placeholder="+91 9876543210" /></div>
+                <div class="form-group"><label class="form-label">Free Fire IGN</label><input type="text" id="edit-profile-ff-ign" class="input-box" placeholder="Your FF IGN" /></div>
+                <div class="form-group"><label class="form-label">Free Fire UID</label><input type="text" id="edit-profile-ff-uid" class="input-box" placeholder="8-12 digit UID" pattern="[0-9]{8,12}" /></div>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div class="modal-overlay" id="modal-change-password">
+        <div class="modal-container">
+            <div class="modal-header"><div style="font-size:1rem;font-weight:700;"><i class="fa-solid fa-key" style="color:var(--warning);"></i> Change Password</div><button class="modal-close" onclick="closeModal('modal-change-password')"><i class="fa-solid fa-xmark"></i></button></div>
+            <form id="form-change-password" onsubmit="handleChangePassword(event)">
+                <div class="form-group"><label class="form-label">Current Password</label>
+                    <div class="input-group"><input type="password" id="change-pass-current" class="input-box" placeholder="••••••••" required /><i class="fa-solid fa-eye input-icon-right" onclick="togglePasswordVisibility('change-pass-current', this)"></i></div>
+                </div>
+                <div class="form-group"><label class="form-label">New Password (Min 8)</label>
+                    <div class="input-group"><input type="password" id="change-pass-new" class="input-box" placeholder="••••••••" minlength="8" required /><i class="fa-solid fa-eye input-icon-right" onclick="togglePasswordVisibility('change-pass-new', this)"></i></div>
+                </div>
+                <div class="form-group"><label class="form-label">Confirm New Password</label>
+                    <div class="input-group"><input type="password" id="change-pass-confirm" class="input-box" placeholder="••••••••" minlength="8" required /><i class="fa-solid fa-eye input-icon-right" onclick="togglePasswordVisibility('change-pass-confirm', this)"></i></div>
+                </div>
+                <button type="submit" class="btn btn-success"><i class="fa-solid fa-key"></i> Update Password</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Change Phone Modal -->
+    <div class="modal-overlay" id="modal-change-phone">
+        <div class="modal-container">
+            <div class="modal-header"><div style="font-size:1rem;font-weight:700;"><i class="fa-solid fa-phone" style="color:var(--info);"></i> Update Phone Number</div><button class="modal-close" onclick="closeModal('modal-change-phone')"><i class="fa-solid fa-xmark"></i></button></div>
+            <form id="form-change-phone" onsubmit="handleChangePhone(event)">
+                <div class="form-group"><label class="form-label">Current Phone Number</label><input type="tel" id="change-phone-current" class="input-box" placeholder="+91 9876543210" disabled /></div>
+                <div class="form-group"><label class="form-label">New Phone Number</label><input type="tel" id="change-phone-new" class="input-box" placeholder="+91 9876543210" required /></div>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Update Phone</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sessions Modal -->
+    <div class="modal-overlay" id="modal-sessions">
+        <div class="modal-container">
+            <div class="modal-header"><div style="font-size:1rem;font-weight:700;"><i class="fa-solid fa-laptop" style="color:var(--primary);"></i> Active Sessions</div><button class="modal-close" onclick="closeModal('modal-sessions')"><i class="fa-solid fa-xmark"></i></button></div>
+            <div id="sessions-list" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+                <div style="text-align:center;color:var(--text-muted);padding:16px;font-size:0.8rem;">Loading sessions...</div>
+            </div>
+            <button class="btn btn-danger btn-sm" style="margin-top:14px;" onclick="clearAllSessions()"><i class="fa-solid fa-sign-out"></i> Logout All Devices</button>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ===== JAVASCRIPT — COMPLETE FIXED REAL-TIME SYNC ===== -->
+    <!-- ============================================================ -->
+    <script>
+        // ============================================================
+        // 1. FIREBASE CONFIG
+        // ============================================================
+        var firebaseConfig = {
+            apiKey: "AIzaSyBm3F2JipR_kyY5FFYMfk2tlxRY9WKSMcY",
+            authDomain: "rewards-mafiya.firebaseapp.com",
+            databaseURL: "https://rewards-mafiya-default-rtdb.firebaseio.com",
+            projectId: "rewards-mafiya",
+            storageBucket: "rewards-mafiya.firebasestorage.app",
+            messagingSenderId: "208765461566",
+            appId: "1:208765461566:web:33f353729b21a2a41f9d6f"
+        };
+
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        var auth = firebase.auth();
+        var db = firebase.database();
+        var storage = firebase.storage();
+        auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(console.error);
+
+        // ============================================================
+        // 2. STATE — Using 'var' to avoid TDZ issues
+        // ============================================================
+        var currentUser = null;
+        var currentUserProfile = null;
+        var currentUserWallet = null;
+        var appSettings = {};
+        var isBalanceHidden = false;
+        var currentTheme = 'dark';
+        var cachedTasks = {};
+        var cachedSubmissions = {};
+        var cachedTournaments = {};
+        var cachedPromos = {};
+        var cachedReferrals = {};
+        var cachedTickets = {};
+        var cachedWithdraws = {};
+        var cachedSessions = {};
+        var currentTaskTab = 'available';
+        var currentTournFilter = 'all';
+        var currentHistoryTab = 'transactions';
+        var allTransactions = [];
+        var allTournamentHistory = [];
+        var allTaskHistory = [];
+        var allReferralHistory = [];
+        var allWithdrawHistory = [];
+        var userSettings = { notifications: true, sound: false };
+        var listenerManager = [];
+
+        // ============================================================
+        // 3. LISTENER MANAGER (FIXED)
+        // ============================================================
+        function registerListener(ref, ev, cb) {
+            ref.on(ev, cb);
+            listenerManager.push({ ref: ref, ev: ev, cb: cb });
+        }
+
+        function detachAllListeners() {
+            listenerManager.forEach(function(item) {
+                try { item.ref.off(item.ev, item.cb); } catch (e) {}
+            });
+            listenerManager = [];
+        }
+
+        // ============================================================
+        // 4. HELPERS
+        // ============================================================
+        function showToast(msg, type) {
+            type = type || 'info';
+            var c = document.getElementById('toast-container');
+            var t = document.createElement('div');
+            t.className = 'toast toast-' + type;
+            var icons = { success: 'fa-circle-check', error: 'fa-circle-xmark', warning: 'fa-triangle-exclamation',
+                info: 'fa-circle-info' };
+            t.innerHTML = '<i class="fa-solid ' + (icons[type] || 'fa-circle-info') + '"></i><span>' + msg + '</span>';
+            c.appendChild(t);
+            setTimeout(function() {
+                t.style.opacity = '0';
+                t.style.transform = 'translateY(-10px)';
+                setTimeout(function() { t.remove(); }, 300);
+            }, 3500);
+            if (userSettings.sound) playClickSound();
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading-overlay').classList.toggle('active', show);
+        }
+
+        function openModal(id) { document.getElementById(id).classList.add('open'); }
+
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+        function toggleDrawer(open) {
+            document.getElementById('side-drawer').classList.toggle('open', open);
+            document.getElementById('drawer-overlay').classList.toggle('open', open);
+        }
+
+        function togglePasswordVisibility(inputId, icon) {
+            var inp = document.getElementById(inputId);
+            if (inp.type === 'password') { inp.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash'); } else { inp.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye'); }
+        }
+
+        function toggleBalanceVisibility() {
+            isBalanceHidden = !isBalanceHidden;
+            var icon = document.getElementById('balance-eye-icon');
+            icon.className = isBalanceHidden ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+            localStorage.setItem('rewards_mafiya_balance_hidden', JSON.stringify(isBalanceHidden));
+            renderWalletBalances();
+        }
+        try {
+            var stored = JSON.parse(localStorage.getItem('rewards_mafiya_balance_hidden') || 'false');
+            isBalanceHidden = stored;
+            if (isBalanceHidden) document.getElementById('balance-eye-icon').classList.replace('fa-eye', 'fa-eye-slash');
+        } catch (e) {}
+
+        function getTimeAgo(ts) {
+            if (!ts) return '';
+            try {
+                var diff = Date.now() - new Date(ts).getTime();
+                var mins = Math.floor(diff / 60000);
+                if (mins < 1) return 'Just now';
+                if (mins < 60) return mins + 'm ago';
+                var hrs = Math.floor(mins / 60);
+                if (hrs < 24) return hrs + 'h ago';
+                var days = Math.floor(hrs / 24);
+                if (days < 7) return days + 'd ago';
+                return new Date(ts).toLocaleDateString();
+            } catch (e) { return ''; }
+        }
+
+        function formatCurrency(amount) {
+            return '₹' + (amount || 0).toFixed(2);
+        }
+
+        function generateId() { return Date.now().toString(36) + Math.random().toString(36).substr(2, 6); }
+
+        function safeStr(v) { return v || ''; }
+
+        // ===== SOUND =====
+        var audioCtx = null;
+
+        function playClickSound() {
+            if (!userSettings.sound) return;
+            try {
+                if (!audioCtx) audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+                var osc = audioCtx.createOscillator();
+                var gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.frequency.value = 800;
+                osc.type = 'sine';
+                gain.gain.value = 0.08;
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.08);
+            } catch (e) { /* silent */ }
+        }
+
+        // ===== NAVIGATION =====
+        function navigateTo(pageId) {
+            var authPages = ['page-signin', 'page-signup', 'page-forgot-password'];
+            if (!currentUser && !authPages.includes(pageId)) { showToast('Please sign in first', 'warning'); return; }
+            if (currentUser && authPages.includes(pageId)) pageId = 'page-home';
+
+            document.querySelectorAll('.page-view').forEach(function(v) { v.classList.remove('active'); });
+            var target = document.getElementById(pageId);
+            if (target) target.classList.add('active');
+
+            document.querySelectorAll('.nav-item').forEach(function(v) { v.classList.remove('active'); });
+            var map = { 'page-home': 'nav-home', 'page-tournaments': 'nav-tournaments', 'page-tasks': 'nav-tasks',
+                'page-referral': 'nav-referral', 'page-wallet': 'nav-wallet' };
+            if (map[pageId]) document.getElementById(map[pageId]).classList.add('active');
+
+            var bottomNav = document.getElementById('bottom-nav');
+            bottomNav.style.display = (currentUser && !authPages.includes(pageId)) ? 'flex' : 'none';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (userSettings.sound) playClickSound();
+        }
+
+        // ============================================================
+        // 5. AUTH
+        // ============================================================
+        function switchAuthTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(function(t) { t.classList.remove('active'); });
+            document.querySelector('.auth-tab[data-tab="' + tab + '"]').classList.add('active');
+            document.getElementById('auth-login').classList.toggle('active', tab === 'login');
+            document.getElementById('auth-signup').classList.toggle('active', tab === 'signup');
+        }
+
+        async function handleEmailSignIn(e) {
+            e.preventDefault();
+            showLoading(true);
+            try {
+                await auth.signInWithEmailAndPassword(
+                    document.getElementById('signin-email').value.trim(),
+                    document.getElementById('signin-password').value
+                );
+                showToast('Signed in!', 'success');
+            } catch (err) { showToast(err.message, 'error'); }
+            showLoading(false);
+        }
+
+        async function handleEmailSignUp(e) {
+            e.preventDefault();
+            showLoading(true);
+            var name = document.getElementById('signup-name').value.trim();
+            var email = document.getElementById('signup-email').value.trim();
+            var ffIgn = document.getElementById('signup-ff-ign').value.trim();
+            var ffUid = document.getElementById('signup-ff-uid').value.trim();
+            var password = document.getElementById('signup-password').value;
+            var refCode = document.getElementById('signup-referral').value.trim().toUpperCase();
+
+            try {
+                var cred = await auth.createUserWithEmailAndPassword(email, password);
+                var uid = cred.user.uid;
+                var genRefCode = name.substring(0, 4).toUpperCase() + Math.floor(1000 + Math.random() * 9000);
+                var profile = {
+                    uid: uid,
+                    name: name,
+                    email: email,
+                    phone: '',
+                    role: 'user',
+                    status: 'active',
+                    gameProfiles: { freeFire: { ffUid: ffUid, ffIgn: ffIgn, ffLevel: 1, verified: true } },
+                    referralCode: genRefCode,
+                    referredBy: refCode || null,
+                    kyc: { status: 'unverified' },
+                    vipTier: 'bronze',
+                    xp: 100,
+                    level: 1,
+                    joinDate: new Date().toISOString(),
+                    lastLogin: new Date().toISOString(),
+                    lastCheckin: '',
+                    checkinDays: [],
+                    theme: 'dark'
+                };
+                var wallet = { depositBalance: 0, winningBalance: 0, bonusBalance: 0, balance: 0, totalDeposited: 0,
+                    totalWithdrawn: 0, totalWinnings: 0, totalTaskEarnings: 0, totalReferralEarnings: 0,
+                    lockedInTournaments: 0, pendingWithdrawalAmount: 0, currency: 'INR',
+                    lastUpdated: new Date().toISOString() };
+                await db.ref('/users/' + uid).set(profile);
+                await db.ref('/wallets/' + uid).set(wallet);
+
+                if (refCode) {
+                    var snap = await db.ref('/users').orderByChild('referralCode').equalTo(refCode).once('value');
+                    if (snap.exists()) {
+                        var refUid = Object.keys(snap.val())[0];
+                        var refId = 'ref_' + Date.now();
+                        await db.ref('/referrals/' + refId).set({
+                            id: refId,
+                            referrerUid: refUid,
+                            referredUid: uid,
+                            codeUsed: refCode,
+                            status: 'pending',
+                            commissionAmount: appSettings.referralBonus || 50,
+                            referredAt: new Date().toISOString(),
+                            rewardedAt: null
+                        });
+                        showToast('Referral logged! Admin will verify.', 'info');
+                    }
+                }
+                showToast('Account created!', 'success');
+            } catch (err) { showToast(err.message, 'error'); }
+            showLoading(false);
+        }
+
+        async function handleGoogleSignIn() {
+            showLoading(true);
+            try {
+                var result = await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+                var user = result.user;
+                var snap = await db.ref('/users/' + user.uid).once('value');
+                if (!snap.exists()) {
+                    var genRefCode = (user.displayName || 'Gamer').substring(0, 4).toUpperCase() + Math.floor(1000 +
+                        Math.random() * 9000);
+                    await db.ref('/users/' + user.uid).set({
+                        uid: user.uid,
+                        name: user.displayName || 'Gamer User',
+                        email: user.email,
+                        phone: '',
+                        role: 'user',
+                        status: 'active',
+                        gameProfiles: { freeFire: { ffUid: '000000000', ffIgn: user.displayName || 'Gamer',
+                                verified: false } },
+                        referralCode: genRefCode,
+                        referredBy: null,
+                        kyc: { status: 'unverified' },
+                        vipTier: 'bronze',
+                        xp: 100,
+                        level: 1,
+                        joinDate: new Date().toISOString(),
+                        lastLogin: new Date().toISOString(),
+                        lastCheckin: '',
+                        checkinDays: [],
+                        theme: 'dark'
+                    });
+                    await db.ref('/wallets/' + user.uid).set({ depositBalance: 0, winningBalance: 0, bonusBalance: 0,
+                        balance: 0, totalDeposited: 0, totalWithdrawn: 0, totalWinnings: 0, totalTaskEarnings: 0,
+                        totalReferralEarnings: 0, lockedInTournaments: 0, pendingWithdrawalAmount: 0,
+                        currency: 'INR', lastUpdated: new Date().toISOString() });
+                }
+                showToast('Signed in with Google!', 'success');
+            } catch (err) { showToast(err.message, 'error'); }
+            showLoading(false);
+        }
+
+        async function handleSignOut() {
+            showLoading(true);
+            try {
+                detachAllListeners();
+                await auth.signOut();
+                showToast('Logged out', 'info');
+            } catch (err) { showToast(err.message, 'error'); }
+            showLoading(false);
+        }
+
+        // ============================================================
+        // 6. AUTH STATE OBSERVER (FIXED — uses /config instead of /appSettings)
+        // ============================================================
+        auth.onAuthStateChanged(function(user) {
+            // Listen to CONFIG (admin panel writes here)
+            db.ref('/config').on('value', function(snap) {
+                appSettings = snap.val() || {};
+                var mo = document.getElementById('maintenance-overlay');
+                var mm = document.getElementById('maintenance-msg');
+                if (appSettings.maintenanceMode === true) {
+                    mm.innerText = appSettings.maintenanceMessage || 'System under maintenance.';
+                    mo.classList.add('active');
+                } else {
+                    mo.classList.remove('active');
+                }
+                document.getElementById('withdraw-fee-percent').innerText = appSettings.withdrawFeePercent || 2;
+                document.getElementById('withdraw-min-limit').innerText = '₹' + (appSettings.minWithdraw || 10);
+                if (appSettings.depositUpi) document.getElementById('deposit-upi-id').innerText = appSettings
+                    .depositUpi;
+                if (appSettings.depositQrUrl) document.getElementById('deposit-qr-img').src = appSettings
+                    .depositQrUrl;
+                if (appSettings.supportContact) {
+                    document.getElementById('support-whatsapp-btn').href = 'https://wa.me/' + appSettings
+                        .supportContact.whatsapp;
+                    document.getElementById('support-telegram-btn').href = appSettings.supportContact.telegram;
+                    document.getElementById('support-email-btn').href = 'mailto:' + appSettings.supportContact
+                        .email;
+                }
+                checkAppVersion();
+            });
+
+            if (user) {
+                currentUser = user;
+                document.getElementById('auth-page').classList.add('hidden');
+                document.getElementById('bottom-nav').style.display = 'flex';
+                attachListeners(user.uid);
+                trackSession(user.uid);
+                registerFCMToken(user.uid);
+                navigateTo('page-home');
+            } else {
+                currentUser = null;
+                currentUserProfile = null;
+                currentUserWallet = null;
+                detachAllListeners();
+                document.getElementById('auth-page').classList.remove('hidden');
+                document.getElementById('bottom-nav').style.display = 'none';
+                navigateTo('page-home');
+            }
+        });
+
+        // ============================================================
+        // 7. SESSION TRACKING
+        // ============================================================
+        function trackSession(uid) {
+            var sessionId = 'sess_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+            var deviceInfo = navigator.userAgent || 'Unknown Device';
+            var sessionData = {
+                id: sessionId,
+                device: deviceInfo,
+                loginTime: new Date().toISOString(),
+                lastActive: new Date().toISOString(),
+                ip: 'unknown'
+            };
+            db.ref('/users/' + uid + '/sessions/' + sessionId).set(sessionData);
+            db.ref('/users/' + uid + '/sessions').once('value', function(snap) {
+                var sessions = snap.val() || {};
+                var keys = Object.keys(sessions);
+                if (keys.length > 5) {
+                    var sorted = keys.sort(function(a, b) {
+                        return (sessions[b]?.loginTime || '').localeCompare(sessions[a]?.loginTime || '');
+                    });
+                    sorted.slice(5).forEach(function(key) {
+                        db.ref('/users/' + uid + '/sessions/' + key).remove();
+                    });
+                }
+            });
+            registerListener(db.ref('/users/' + uid + '/sessions'), 'value', function(snap) {
+                cachedSessions = snap.val() || {};
+            });
+        }
+
+        function openSessionsModal() {
+            var list = document.getElementById('sessions-list');
+            list.innerHTML = '';
+            var sessions = Object.values(cachedSessions || {});
+            if (!sessions.length) {
+                list.innerHTML =
+                    '<div style="text-align:center;color:var(--text-muted);padding:16px;font-size:0.8rem;">No active sessions</div>';
+            } else {
+                sessions.forEach(function(s) {
+                    var div = document.createElement('div');
+                    div.style.cssText =
+                        'display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,0.3);padding:10px 14px;border-radius:var(--radius-sm);font-size:0.78rem;';
+                    div.innerHTML =
+                        '<div><div style="font-weight:600;color:#fff;">' + (s.device || 'Unknown Device') +
+                        '</div><div style="font-size:0.65rem;color:var(--text-muted);">' + getTimeAgo(s
+                        .loginTime) +
+                        '</div></div><span class="badge badge-success">Active</span>';
+                    list.appendChild(div);
+                });
+            }
+            openModal('modal-sessions');
+        }
+
+        async function clearAllSessions() {
+            if (!confirm('Logout all other devices?')) return;
+            showLoading(true);
+            try {
+                var uid = currentUser.uid;
+                var snap = await db.ref('/users/' + uid + '/sessions').once('value');
+                var sessions = snap.val() || {};
+                var currentSessionId = Object.keys(sessions).find(function(k) {
+                    return sessions[k]?.device === (navigator.userAgent || 'Unknown Device');
+                });
+                var updates = {};
+                Object.keys(sessions).forEach(function(key) {
+                    if (key !== currentSessionId) updates[key] = null;
+                });
+                await db.ref('/users/' + uid + '/sessions').update(updates);
+                showToast('All other sessions cleared!', 'success');
+                closeModal('modal-sessions');
+            } catch (err) { showToast(err.message, 'error'); }
+            showLoading(false);
+        }
+
+        // ============================================================
+        // 8. FCM PUSH NOTIFICATIONS
+        // ============================================================
+        async function registerFCMToken(uid) {
+            try {
+                if (!firebase.messaging) return;
+                var messaging = firebase.messaging();
+                var permission = await Notification.requestPermission();
+                if (permission !== 'granted') return;
+                var token = await messaging.getToken({
+                    vapidKey: 'BDR4jVg5zK4x9p7vM3w8nQ6tR2yU1xL5fH9kS3pV7mN4cW6bA8dE2fG5hJ7kL9nP3qR6sT8uV0wX2yZ4'
+                });
+                if (token) {
+                    await db.ref('/users/' + uid + '/fcmToken').set(token);
+                    console.log('FCM token registered');
+                }
+                messaging.onMessage(function(payload) {
+                    var title = payload.notification?.title || 'Rewards Mafiya';
+                    var body = payload.notification?.body || 'You have a new update!';
+                    showToast(title + ': ' + body, 'info');
+                    if (userSettings.sound) playClickSound();
+                });
+            } catch (e) {
+                console.log('FCM not available:', e);
+            }
+        }
+
+        // ============================================================
+        // 9. VERSION SYSTEM
+        // ============================================================
+        var APP_VERSION = '2.0.0';
+
+        function checkAppVersion() {
+            var configVersion = appSettings?.appVersion || '2.0.0';
+            document.getElementById('app-version-display').innerText = 'v' + configVersion;
+            if (configVersion !== APP_VERSION) {
+                var alertEl = document.getElementById('version-alert');
+                alertEl.style.display = 'flex';
+                document.getElementById('version-alert-msg').innerText =
+                    'New version v' + configVersion +
+                    ' available! Please refresh or update the app. Current: v' + APP_VERSION;
+            } else {
+                document.getElementById('version-alert').style.display = 'none';
+            }
+        }
+
+        // ============================================================
+        // 10. THEME SYSTEM
+        // ============================================================
+        function applyTheme(theme) {
+            currentTheme = theme || 'dark';
+            document.documentElement.setAttribute('data-theme', theme);
+            document.getElementById('theme-label').innerText = theme === 'dark' ? 'Dark' : 'Light';
+            if (currentUser) {
+                db.ref('/users/' + currentUser.uid + '/theme').set(theme).catch(function() {});
+            }
+            localStorage.setItem('mafiya_theme', theme);
+        }
+
+        function toggleTheme() {
+            var newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            applyTheme(newTheme);
+            showToast('Theme switched to ' + newTheme, 'info');
+            if (userSettings.sound) playClickSound();
+        }
+
+        (function loadTheme() {
+            var saved = localStorage.getItem('mafiya_theme') || 'dark';
+            applyTheme(saved);
+        })();
+
+        // ============================================================
+        // 11. REALTIME LISTENERS (FIXED — FULL REAL-TIME SYNC)
+        // ============================================================
+        function attachListeners(uid) {
+            detachAllListeners();
+
+            // --- User Profile ---
+            registerListener(db.ref('/users/' + uid), 'value', function(snap) {
+                currentUserProfile = snap.val();
+                if (currentUserProfile) {
+                    renderProfile();
+                    if (currentUserProfile.theme) applyTheme(currentUserProfile.theme);
+                    if (currentUserProfile.settings) {
+                        userSettings = Object.assign({}, userSettings, currentUserProfile.settings);
+                        Object.keys(userSettings).forEach(function(key) {
+                            var toggle = document.getElementById('toggle-' + key);
+                            if (toggle) {
+                                if (userSettings[key]) toggle.classList.add('active');
+                                else toggle.classList.remove('active');
+                            }
+                        });
+                    }
+                }
+            });
+
+            // --- Wallet ---
+            registerListener(db.ref('/wallets/' + uid), 'value', function(snap) {
+                currentUserWallet = snap.val();
+                if (currentUserWallet) renderWalletBalances();
+            });
+
+            // --- Transactions ---
+            registerListener(db.ref('/users/' + uid + '/transactions'), 'value', function(snap) {
+                var data = snap.val() || {};
+                allTransactions = Object.values(data).sort(function(a, b) {
+                    return (b.timestamp || '').localeCompare(a.timestamp || '');
+                });
+                renderTransactions();
+                renderHomeRecent();
+                renderHistory();
+            });
+
+            // --- Tasks ---
+            registerListener(db.ref('/tasks'), 'value', function(snap) {
+                cachedTasks = snap.val() || {};
+                renderTaskFeed(currentTaskTab);
+                renderHistory();
+            });
+
+            // --- Task Submissions ---
+            registerListener(db.ref('/taskSubmissions').orderByChild('uid').equalTo(uid), 'value', function(snap) {
+                cachedSubmissions = snap.val() || {};
+                renderTaskFeed(currentTaskTab);
+                renderHistory();
+            });
+
+            // --- Tournaments ---
+            registerListener(db.ref('/tournaments'), 'value', function(snap) {
+                cachedTournaments = snap.val() || {};
+                renderTournaments(currentTournFilter);
+                renderHistory();
+            });
+
+            // --- Tournament Participants ---
+            registerListener(db.ref('/tournamentParticipants').orderByChild('uid').equalTo(uid), 'value', function(
+            snap) {
+                var data = snap.val() || {};
+                allTournamentHistory = Object.values(data).sort(function(a, b) {
+                    return (b.joinedAt || '').localeCompare(a.joinedAt || '');
+                });
+                renderHistory();
+                renderProfile();
+            });
+
+            // --- Promo Codes ---
+            registerListener(db.ref('/promoCodes'), 'value', function(snap) {
+                cachedPromos = snap.val() || {};
+            });
+
+            // --- Referrals (as referrer) ---
+            registerListener(db.ref('/referrals').orderByChild('referrerUid').equalTo(uid), 'value', function(snap) {
+                cachedReferrals = snap.val() || {};
+                renderReferralLogsFeed(cachedReferrals);
+                renderHistory();
+            });
+
+            // --- Support Tickets ---
+            registerListener(db.ref('/supportTickets').orderByChild('uid').equalTo(uid), 'value', function(snap) {
+                cachedTickets = snap.val() || {};
+                renderSupportTickets(cachedTickets);
+            });
+
+            // --- Withdraws (user's own) ---
+            registerListener(db.ref('/users/' + uid + '/withdraws'), 'value', function(snap) {
+                var data = snap.val() || {};
+                allWithdrawHistory = Object.values(data).sort(function(a, b) {
+                    return (b.timestamp || '').localeCompare(a.timestamp || '');
+                });
+                renderHistory();
+            });
+
+            // --- Withdrawal Requests (global status updates) ---
+            registerListener(db.ref('/withdrawalRequests').orderByChild('uid').equalTo(uid), 'value', function(snap) {
+                var data = snap.val() || {};
+                var merged = {};
+                allWithdrawHistory.forEach(function(w) { merged[w.id || w.timestamp] = w; });
+                Object.values(data).forEach(function(w) {
+                    if (w.uid === uid) {
+                        var key = w.id || w.timestamp;
+                        merged[key] = w;
+                    }
+                });
+                allWithdrawHistory = Object.values(merged).sort(function(a, b) {
+                    return (b.timestamp || '').localeCompare(a.timestamp || '');
+                });
+                renderHistory();
+            });
+        }
+
+        // ============================================================
+        // 12. RENDER FUNCTIONS
+        // ============================================================
+        function renderProfile() {
+            if (!currentUserProfile) return;
+            var p = currentUserProfile;
+            document.getElementById('drawer-user-name').innerText = p.name || 'Gamer User';
+            document.getElementById('drawer-user-email').innerText = p.email || '';
+            document.getElementById('drawer-avatar').innerText = (p.name || 'G').charAt(0).toUpperCase();
+            document.getElementById('home-user-name').innerText = p.name || 'Gamer';
+            document.getElementById('home-user-level').innerText = 'Lvl ' + (p.level || 1);
+            document.getElementById('home-user-xp').innerText = (p.xp || 100) + ' XP';
+            document.getElementById('home-vip-badge').innerText = 'VIP ' + (p.vipTier || 'BRONZE').toUpperCase();
+            document.getElementById('user-ref-code').innerText = p.referralCode || 'MAFIYA';
+
+            var xpPercent = Math.min(100, ((p.xp || 100) % 1000) / 10);
+            document.getElementById('home-xp-bar').style.width = xpPercent + '%';
+
+            document.getElementById('profile-avatar').innerText = (p.name || 'G').charAt(0).toUpperCase();
+            document.getElementById('profile-name').innerText = p.name || 'Gamer User';
+            document.getElementById('profile-email').innerText = p.email || '';
+            document.getElementById('profile-vip').innerText = 'VIP ' + (p.vipTier || 'BRONZE').toUpperCase();
+            document.getElementById('profile-level').innerText = 'Level ' + (p.level || 1);
+            document.getElementById('profile-ff-uid').innerText = p.gameProfiles?.freeFire?.ffUid || '---';
+            document.getElementById('profile-ff-ign').innerText = p.gameProfiles?.freeFire?.ffIgn || '---';
+            document.getElementById('profile-ref-code').innerText = p.referralCode || '---';
+            document.getElementById('profile-total-matches').innerText = allTournamentHistory.length || 0;
+            if (p.theme) applyTheme(p.theme);
+        }
+
+        function renderWalletBalances() {
+            if (!currentUserWallet) return;
+            var d = currentUserWallet.depositBalance || 0,
+                w = currentUserWallet.winningBalance || 0,
+                b = currentUserWallet.bonusBalance || 0,
+                total = d + w + b;
+            var display = isBalanceHidden ? '₹••••' : '₹' + total.toFixed(2);
+            document.getElementById('header-balance-val').innerText = display;
+            document.getElementById('wallet-total-balance').innerText = '₹' + total.toFixed(2);
+            document.getElementById('wallet-deposit-balance').innerText = '₹' + d.toFixed(2);
+            document.getElementById('wallet-winning-balance').innerText = '₹' + w.toFixed(2);
+            document.getElementById('wallet-bonus-balance').innerText = '₹' + b.toFixed(2);
+            document.getElementById('withdraw-winning-avail').innerText = '₹' + w.toFixed(2);
+            document.getElementById('stat-total-winnings').innerText = '₹' + (currentUserWallet.totalWinnings || 0);
+            document.getElementById('stat-task-earnings').innerText = '₹' + (currentUserWallet.totalTaskEarnings || 0);
+            document.getElementById('stat-referral-earnings').innerText = '₹' + (currentUserWallet.totalReferralEarnings ||
+                0);
+        }
+
+        function renderTransactions() {
+            var c = document.getElementById('wallet-transactions-list');
+            c.innerHTML = '';
+            var list = allTransactions.slice(0, 10);
+            if (!list.length) {
+                c.innerHTML =
+                    '<div class="empty-state"><i class="fa-solid fa-receipt"></i><p>No transactions yet</p></div>';
+                return;
+            }
+            list.forEach(function(tx) {
+                var div = document.createElement('div');
+                div.style.cssText =
+                    'display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,0.3);padding:10px 12px;border-radius:var(--radius-sm);font-size:0.8rem;';
+                var isCredit = tx.type === 'deposit' || tx.type === 'reward' || tx.type === 'bonus' || tx
+                    .type === 'winning' || tx.type === 'referral';
+                var sign = isCredit ? '+' : '-';
+                var color = isCredit ? 'var(--success)' : 'var(--danger)';
+                div.innerHTML =
+                    '<div><div style="font-weight:600;color:#fff;">' + (tx.label || tx.type || 'Transaction') +
+                    '</div><div style="font-size:0.65rem;color:var(--text-muted);">' + getTimeAgo(tx.timestamp) +
+                    '</div></div><div style="font-weight:700;color:' + color + ';">' + sign + ' ' + formatCurrency(
+                        Math.abs(tx.amount || 0)) + '</div>';
+                c.appendChild(div);
+            });
+            if (allTransactions.length > 10) {
+                var more = document.createElement('div');
+                more.style.cssText = 'text-align:center;color:var(--text-muted);font-size:0.7rem;padding:6px;';
+                more.innerText = '+ ' + (allTransactions.length - 10) + ' more';
+                c.appendChild(more);
+            }
+        }
+
+        function renderHomeRecent() {
+            var c = document.getElementById('home-recent-txns');
+            c.innerHTML = '';
+            var list = allTransactions.slice(0, 3);
+            if (!list.length) {
+                c.innerHTML =
+                    '<div style="text-align:center;color:var(--text-muted);padding:12px;font-size:0.78rem;">No recent activity</div>';
+                return;
+            }
+            list.forEach(function(tx) {
+                var div = document.createElement('div');
+                div.style.cssText =
+                    'display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:0.78rem;';
+                var isCredit = tx.type === 'deposit' || tx.type === 'reward' || tx.type === 'bonus' || tx
+                    .type === 'winning' || tx.type === 'referral';
+                var color = isCredit ? 'var(--success)' : 'var(--danger)';
+                div.innerHTML =
+                    '<span style="color:#fff;">' + (tx.label || tx.type) + '</span><span style="font-weight:600;color:' +
+                    color + ';">' + (isCredit ? '+' : '') + ' ' + formatCurrency(Math.abs(tx.amount || 0)) +
+                    '</span>';
+                c.appendChild(div);
+            });
+        }
+
+        // ============================================================
+        // 13. TASK SYSTEM
+        // ============================================================
+        function switchTaskTab(tab, el) {
+            currentTaskTab = tab;
+            document.querySelectorAll('#task-tabs .tab-item').forEach(function(t) { t.classList.remove('active'); });
+            if (el) el.classList.add('active');
+            else document.querySelector('#task-tabs .tab-item[data-tab="' + tab + '"]').classList.add('active');
+            renderTaskFeed(tab);
+            if (userSettings.sound) playClickSound();
+        }
+
+        function renderTaskFeed(tab) {
+            var container = document.getElementById('tasks-container');
+            container.innerHTML = '';
+
+            var tasks = Object.values(cachedTasks || {});
+            var submissions = Object.values(cachedSubmissions || {});
+
+            if (!tasks.length) {
+                container.innerHTML =
+                    '<div class="empty-state"><i class="fa-solid fa-tasks"></i><p>No tasks available right now. Check back later!</p></div>';
+                return;
+            }
+
+            var filteredTasks = [];
+            if (tab === 'available') {
+                filteredTasks = tasks.filter(function(task) {
+                    return !submissions.some(function(s) { return s.taskId === task.id && s.status !==
+                            'rejected'; });
+                });
+            } else if (tab === 'submitted') {
+                filteredTasks = tasks.filter(function(task) {
+                    var sub = submissions.find(function(s) { return s.taskId === task.id; });
+                    return sub && (sub.status === 'submitted' || sub.status === 'started');
+                });
+            } else if (tab === 'completed') {
+                filteredTasks = tasks.filter(function(task) {
+                    var sub = submissions.find(function(s) { return s.taskId === task.id; });
+                    return sub && (sub.status === 'approved' || sub.status === 'rewarded');
+                });
+            }
+
+            if (!filteredTasks.length) {
+                var msgs = {
+                    available: 'No available tasks. Check back later!',
+                    submitted: 'You have no submitted tasks.',
+                    completed: 'No completed tasks yet.'
+                };
+                container.innerHTML =
+                    '<div class="empty-state"><i class="fa-solid fa-circle-check"></i><p>' + (msgs[tab] ||
+                        'No tasks found.') + '</p></div>';
+                return;
+            }
+
+            filteredTasks.forEach(function(task) {
+                var sub = submissions.find(function(s) { return s.taskId === task.id; });
+                var status = sub?.status || 'none';
+
+                var card = document.createElement('div');
+                card.className = 'glass-card';
+                card.style.padding = '14px';
+
+                var statusBadge = '';
+                if (status === 'started') statusBadge = '<span class="badge badge-info">Started</span>';
+                else if (status === 'submitted') statusBadge =
+                    '<span class="badge badge-warning">Pending Review</span>';
+                else if (status === 'approved' || status === 'rewarded') statusBadge =
+                    '<span class="badge badge-success">Approved ✅</span>';
+                else if (status === 'rejected') statusBadge = '<span class="badge badge-danger">Rejected</span>';
+
+                var actionsHtml = '';
+                if (status === 'none' || status === 'rejected') {
+                    actionsHtml =
+                        '<div class="task-actions"><button class="btn btn-primary btn-sm" onclick="startTask(\'' +
+                        task.id + '\')"><i class="fa-solid fa-play"></i> Start Task</button></div>';
+                } else if (status === 'started') {
+                    actionsHtml =
+                        '<div class="task-actions"><button class="btn btn-success btn-sm" onclick="openSubmitProofModal(\'' +
+                        task.id +
+                        '\')"><i class="fa-solid fa-upload"></i> Submit Proof</button><span class="badge badge-info" style="align-self:center;">⏳ In Progress</span></div>';
+                } else if (status === 'submitted') {
+                    actionsHtml =
+                        '<div class="task-actions"><span class="badge badge-warning" style="align-self:center;">⏳ Pending Verification</span></div>';
+                } else if (status === 'approved' || status === 'rewarded') {
+                    actionsHtml =
+                        '<div class="task-actions"><span class="badge badge-success" style="align-self:center;">✅ Reward Credited</span></div>';
+                }
+
+                card.innerHTML =
+                    '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;"><div><span class="badge badge-primary" style="margin-bottom:4px;display:inline-block;">' +
+                    (task.category?.toUpperCase() || 'TASK') +
+                    '</span><div style="font-weight:700;font-size:0.9rem;color:#fff;">' + (task.title || 'Task') +
+                    '</div><div style="font-size:0.7rem;color:var(--text-muted);">By ' + (task.provider ||
+                        'Admin') +
+                    '</div></div><div style="text-align:right;"><div style="font-size:0.6rem;color:var(--text-muted);">REWARD</div><div style="font-weight:800;font-size:1rem;color:var(--success);">' +
+                    formatCurrency(task.reward || 0) +
+                    '</div>' + statusBadge + '</div></div><div style="font-size:0.75rem;color:var(--text-muted);margin:8px 0;line-height:1.4;">' +
+                    (task.description || 'Complete this task to earn reward.') +
+                    '</div>' + actionsHtml;
+                container.appendChild(card);
+            });
+        }
+
+        async function startTask(taskId) {
+            var task = cachedTasks[taskId];
+            if (!task) { showToast('Task not found!', 'error'); return; }
+
+            var existing = Object.values(cachedSubmissions).find(function(s) { return s.taskId === taskId; });
+            if (existing && existing.status !== 'rejected') {
+                showToast('You have already started this task!', 'warning');
+                return;
+            }
+
+            if (task.taskUrl) {
+                window.open(task.taskUrl, '_blank');
+            } else {
+                showToast('No task URL provided.', 'warning');
+                return;
+            }
+
+            showLoading(true);
+            try {
+                var subId = 'sub_' + taskId + '_' + currentUser.uid + '_' + Date.now();
+                await db.ref('/taskSubmissions/' + subId).set({
+                    id: subId,
+                    uid: currentUser.uid,
+                    taskId: taskId,
+                    status: 'started',
+                    timestamp: new Date().toISOString(),
+                    proofUrl: null,
+                    proofText: null,
+                    rewardAmount: task.reward || 0
+                });
+                showToast('Task started! Submit proof when done.', 'success');
+            } catch (err) { showToast(err.message, 'error'); }
+            showLoading(false);
+        }
+
+        function openSubmitProofModal(taskId) {
+            var task = cachedTasks[taskId];
+            if (!task) { showToast('Task not found!', 'error'); return; }
+
+            var sub = Object.values(cachedSubmissions).find(function(s) { return s.taskId === taskId; });
+            if (!sub || sub.status === 'rejected') {
+                showToast('Please start the task first.', 'warning');
+                return;
+            }
+            if (sub.status === 'submitted' || sub.status === 'approved') {
+                showToast('Already submitted or approved.', 'info');
+                return;
+            }
+
+            document.getElementById('task-modal-title').innerText = 'Submit Proof - ' + (task.title || 'Task');
+            var body = document.getElementById('task-modal-body');
+
+            body.innerHTML =
+                '<div style="margin-bottom:14px;"><p style="color:var(--text-muted);font-size:0.8rem;">Task: <strong>' +
+                task.title +
+                '</strong></p><p style="color:var(--text-muted);font-size:0.8rem;">Reward: <strong style="color:var(--success);">' +
+                formatCurrency(task.reward || 0) +
+                '</strong></p></div><form id="form-submit-task-proof" onsubmit="handleTaskProofSubmit(event, \'' +
+                taskId +
+                '\')"><div class="form-group"><label class="form-label">Proof Details (optional text)</label><input type="text" id="task-proof-text" class="input-box" placeholder="e.g. Screenshot description or ID" /></div><div class="form-group"><label class="form-label">Proof Screenshot (upload image)</label><input type="file" id="task-proof-file" class="input-box" accept="image/*" /></div><p style="font-size:0.7rem;color:var(--text-muted);margin-bottom:10px;">Upload a screenshot or provide text proof.</p><button type="submit" class="btn btn-success"><i class="fa-solid fa-upload"></i> Submit Proof</button></form>';
+
+            openModal('modal-task-submit');
+        }
+
+        async function handleTaskProofSubmit(e, taskId) {
+            e.preventDefault();
+            showLoading(true);
+
+            var textProof = document.getElementById('task-proof-text').value.trim();
+            var fileInput = document.getElementById('task-proof-file').files[0];
+
+            if (!textProof && !fileInput) {
+                showToast('Please provide either text proof or upload a screenshot.', 'warning');
+                showLoading(false);
+                return;
+            }
+
+            try {
+                var proofUrl = null;
+                var proofText = textProof || null;
+
+                if (fileInput) {
+                    var fileRef = storage.ref('/proofs/task_' + taskId + '_' + currentUser.uid + '_' + Date.now() +
+                        '.jpg');
+                    await fileRef.put(fileInput);
+                    proofUrl = await fileRef.getDownloadURL();
+                }
+
+                var subEntries = Object.entries(cachedSubmissions);
+                var existing = subEntries.find(function(entry) {
+                    return entry[1].taskId === taskId && entry[1].uid === currentUser.uid;
+                });
+                if (!existing) {
+                    showToast('No task submission found. Please start the task first.', 'error');
+                    showLoading(false);
+                    return;
+                }
+
+                var subKey = existing[0];
+                await db.ref('/taskSubmissions/' + subKey).update({
+                    status: 'submitted',
+                    proofUrl: proofUrl,
+                    proofText: proofText,
+                    submittedAt: new Date().toISOString()
+                });
+
+                showToast('Proof submitted! Waiting for admin approval.', 'success');
+                closeModal('modal-task-submit');
+            } catch (err) { showToast(err.message, 'error'); }
+            showLoading(false);
+        }
+
+        // ============================================================
+        // 14. TOURNAMENTS
+        // ============================================================
+        function filterTournaments(filter, tab) {
+            currentTournFilter = filter;
+            if (tab) {
+                tab.parentElement.querySelectorAll('.tab-item').forEach(function(t) { t.classList.remove('active'); });
+                tab.classList.add('active');
+            }
+            renderTournaments(filter);
+            if (userSettings.sound) playClickSound();
+        }
+
+        function renderTournaments(filter) {
+            var container = document.getElementById('tournaments-container');
+            container.innerHTML = '';
+
+            var tournaments = Object.values(cachedTournaments || {});
+            if (!tournaments.length) {
+                container.innerHTML =
+                    '<div class="empty-state"><i class="fa-solid fa-trophy"></i><p>No tournaments available. Stay tuned!</p></div>';
+                return;
+            }
+
+            var filtered = tournaments;
+            if (filter === 'upcoming') filtered = tournaments.filter(function(t) { return t.status === 'upcoming'; });
+            else if (filter === 'live') filtered = tournaments.filter(function(t) { return t.status === 'live'; });
+            else if (filter === 'completed') filtered = tournaments.filter(function(t) { return t.status ===
+                    'completed'; });
+
+            if (!filtered.length) {
+                container.innerHTML =
+                    '<div class="empty-state"><i class="fa-solid fa-circle-info"></i><p>No ' + filter +
+                    ' tournaments.</p></div>';
+                return;
+            }
+
+            filtered.forEach(function(t) {
+                var card = document.createElement('div');
+                card.className = 'glass-card tourn-card' + (t.status === 'live' ? ' live' : '');
+                card.style.padding = '14px';
+                var statusMap = { upcoming: '🟢 Upcoming', live: '🔴 LIVE', completed: '✅ Completed' };
+                var isParticipant = allTournamentHistory.some(function(p) { return p.tournamentId === t.id; });
+
+                var bannerHtml = t.bannerImage ?
+                    '<img src="' + t.bannerImage +
+                    '" alt="Banner" style="width:100%;height:100px;object-fit:cover;border-radius:var(--radius-sm);margin-bottom:8px;" />' :
+                    '';
+
+                card.innerHTML =
+                    bannerHtml +
+                    '<div style="display:flex;justify-content:space-between;align-items:flex-start;"><div><div style="font-weight:700;font-size:0.9rem;">' +
+                    (t.title || 'Tournament') +
+                    '</div><div style="font-size:0.7rem;color:var(--text-muted);">' + (t.game || 'Free Fire') +
+                    ' • ' + (t.mode || 'Squad') +
+                    '</div><div style="font-size:0.65rem;color:var(--text-muted);margin-top:2px;">⏰ ' + new Date(
+                        t.startTime).toLocaleString() +
+                    '</div></div><div style="text-align:right;"><div class="tourn-prize">' + formatCurrency(t
+                        .prize || 0) +
+                    '</div><div style="font-size:0.6rem;color:var(--text-muted);">Entry ' + formatCurrency(t
+                        .entryFee || 0) +
+                    '</div><div style="font-size:0.6rem;color:var(--text-muted);">' + (t.slots || 0) +
+                    ' slots</div></div></div><div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;"><span class="badge ' +
+                    (t.status === 'live' ? 'badge-danger' : t.status === 'completed' ? 'badge-secondary' :
+                        'badge-primary') +
+                    '">' + (statusMap[t.status] || t.status) +
+                    '</span>' + (t.status !== 'completed' ? (isParticipant ?
+                        '<span class="badge badge-success">✅ Joined</span>' :
+                        '<button class="btn btn-primary btn-sm" onclick="openTournamentModal(\'' + t.id +
+                        '\')" style="width:auto;"><i class="fa-solid fa-door-open"></i> Join</button>') :
+                        (isParticipant ? '<span class="badge badge-info">Played</span>' : '')) +
+                    '</div>';
+                container.appendChild(card);
+            });
+        }
+
+        function openTournamentModal(tournId) {
+            var t = cachedTournaments[tournId];
+            if (!t) { showToast('Tournament not found', 'error'); return; }
+            document.getElementById('tourn-modal-title').innerText = t.title || 'Match Details';
+            var body = document.getElementById('tourn-modal-body');
+            var bannerHtml = t.bannerImage ?
+                '<img src="' + t.bannerImage +
+                '" alt="Banner" style="width:100%;max-height:180px;object-fit:cover;border-radius:var(--radius-sm);margin-bottom:12px;" />' :
+                '';
+            body.innerHTML =
+                bannerHtml +
+                '<div style="margin-bottom:14px;"><p><strong>Game:</strong> ' + (t.game || 'Free Fire') +
+                '</p><p><strong>Mode:</strong> ' + (t.mode || 'Squad') +
+                '</p><p><strong>Prize Pool:</strong> <span style="color:var(--success);font-weight:700;">' +
+                formatCurrency(t.prize || 0) +
+                '</span></p><p><strong>Entry Fee:</strong> ' + formatCurrency(t.entryFee || 0) +
+                '</p><p><strong>Slots:</strong> ' + (t.slots || 0) +
+                '</p><p><strong>Start:</strong> ' + new Date(t.startTime).toLocaleString() +
+                '</p>' + (t.roomId ? '<p><strong>Room ID:</strong> <span style="color:var(--primary);font-weight:700;">' +
+                    t.roomId + '</span></p>' : '') + (t.password ?
+                    '<p><strong>Room Password:</strong> <span style="color:var(--warning);font-weight:700;">' + t
+                    .password + '</span></p>' : '') +
+                '<p style="font-size:0.75rem;color:var(--text-muted);margin-top:8px;">' + (t.description || '') +
+                '</p></div><button class="btn btn-success" onclick="joinTournament(\'' + tournId +
+                '\')"><i class="fa-solid fa-check"></i> Confirm & Join Match</button>';
+            openModal('modal-tournament-join');
+        }
+
+        async function joinTournament(tournId) {
+            showLoading(true);
+            try {
+                var t = cachedTournaments[tournId];
+                if (!t) { showToast('Tournament not found', 'error');
+                    showLoading(false); return; }
+                if (t.entryFee > 0 && (currentUserWallet?.winningBalance || 0) < t.entryFee) {
+                    showToast('Insufficient winning balance!', 'error');
+                    showLoading(false);
+                    return;
+                }
+                if (t.entryFee > 0) {
+                    var newWinning = (currentUserWallet.winningBalance || 0) - t.entryFee;
+                    await db.ref('/wallets/' + currentUser.uid + '/winningBalance').set(newWinning);
+                    await db.ref('/wallets/' + currentUser.uid + '/balance').set((currentUserWallet.balance ||
+                        0) - t.entryFee);
+                    await db.ref('/wallets/' + currentUser.uid + '/lastUpdated').set(new Date().toISOString());
+                    var txId = 'tx_' + Date.now();
+                    await db.ref('/users/' + currentUser.uid + '/transactions/' + txId).set({
+                        id: txId,
+                        uid: currentUser.uid,
+                        type: 'tournament_fee',
+                        amount: -t.entryFee,
+                        label: 'Entry Fee: ' + t.title,
+                        timestamp: new Date().toISOString()
+                    });
+                }
+                var partId = 'part_' + tournId + '_' + currentUser.uid;
+                await db.ref('/tournamentParticipants/' + partId).set({
+                    id: partId,
+                    tournamentId: tournId,
+                    uid: currentUser.uid,
+                    name: currentUserProfile?.name || 'Gamer',
+                    joinedAt: new Date().toISOString(),
+                    status: 'joined'
+                });
+                showToast('Successfully joined ' + t.title + '!', 'success');
+                closeModal('modal-tournament-join');
+            } catch (err) { showToast(err.message, 'error'); }
+            showLoading(false);
+        }
+
+        // ============================================================
+        // 15. REFERRAL
+        // ============================================================
+        function copyReferralCode() {
+            var code = document.getElementById('user-ref-code').innerText;
+            if (navigator.clipboard) { navigator.clipboard.writeText(code);
+                showToast('Referral code copied!', 'success'); } else { showToast('Code: ' + code, 'info'); }
+        }
+
+        function shareReferralLink() {
+            var code = document.getElementById('user-ref-code').innerText;
+            var url = window.location.href;
+            var text =
+                '🎮 Play Free Fire & earn cash on Rewards Mafiya! Use my referral code ' + code +
+                ' to get ₹50 bonus! Download now: ' + url;
+            if (navigator.share) {
+                navigator.share({ title: 'Rewards Mafiya', text: text }).catch(function() {});
+            } else {
+                var whatsappUrl = 'https://wa.me/?text=' + encodeURIComponent(text);
+                window.open(whatsappUrl, '_blank');
+            }
+        }
+
+        function renderReferralLogsFeed(logs) {
+            var c = document.getElementById('referrals-feed-container');
+            c.innerHTML = '';
+            var list = Object.values(logs || {});
+            if (!list.length) {
+                c.innerHTML =
+                    '<div class="empty-state"><i class="fa-solid fa-user-group"></i><p>No referred users yet. Share your code!</p></div>';
+                return;
+            }
+            list.slice(0, 10).forEach(function(l) {
+                var item = document.createElement('div');
+                item.style.cssText =
+                    'display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,0.3);padding:8px 12px;border-radius:var(--radius-sm);font-size:0.78rem;';
+                var statusMap = { pending: '⏳ Pending', approved: '✅ Approved', rejected: '❌ Rejected' };
+                var statusClass = l.status === 'approved' ? 'ref-status-approved' : l.status === 'rejected' ?
+                    'ref-status-rejected' : 'ref-status-pending';
+                item.innerHTML =
+                    '<div><div style="font-weight:600;color:#fff;">Referred Gamer</div><div style="font-size:0.65rem;color:var(--text-muted);">' +
+                    getTimeAgo(l.referredAt) +
+                    '</div></div><div style="text-align:right;"><div style="font-weight:700;color:' + (l
+                        .status === 'approved' ? 'var(--success)' : 'var(--warning)') +
+                    ';">' + (l.status === 'approved' ? '+ ' + formatCurrency(l.commissionAmount || 0) :
+                        '—') +
+                    '</div><div class="' + statusClass +
+                    '" style="font-size:0.6rem;">' + (statusMap[l.status] || l.status) +
+                    '</div></div>';
+                c.appendChild(item);
+            });
+            if (list.length > 10) {
+                var more = document.createElement('div');
+                more.style.cssText = 'text-align:center;color:var(--text-muted);font-size:0.7rem;padding:4px;';
+                more.innerText = '+ ' + (list.length - 10) + ' more';
+                c.appendChild(more);
+            }
+        }
+
+        // ============================================================
+        // 16. WALLET / DEPOSIT / WITHDRAW
+        // ============================================================
+        function copyDepositUpi() {
+            var upi = document.getElementById('deposit-upi-id').innerText;
+            if (navigator.clipboard) { navigator.clipboard.writeText(upi);
+                showToast('UPI ID copied!', 'success'); } else { showToast('UPI: ' + upi, 'info'); }
+        }
+
+        async function handleDepositSubmit(e) {
+            e.preventDefault();
+            showLoading(true);
+            try {
+                var amount = parseFloat(document.getElementById('deposit-amount').value);
+                var utr = document.getElementById('deposit-utr').value.trim();
+                var file = document.getElementById('deposit-screenshot').files[0];
+
+                if (!amount || amount < 10) { showToast('Minimum deposit ₹10', 'warning');
+                    showLoading(false); return; }
+                if (!utr || utr.length !== 12) { showToast('Enter a valid 12-digit UTR', 'warning');
+                    showLoading(false); return; }
+                if (!file) { showToast('Please upload payment screenshot', 'warning');
+                    showLoading(false); return; }
+
+                var proofUrl = null;
+                try {
+                    var fileRef = storage.ref('/deposits/' + currentUser.uid + '/' + utr + '_' + Date.now() +
+                    '.jpg');
+                    await fileRef.put(file);
+                    proofUrl = await fileRef.getDownloadURL();
+                } catch (e) { showToast('Failed to upload screenshot', 'error');
+                    showLoading(false); return; }
+
+                var reqId = 'dep_req_' + Date.now();
+                await db.ref('/depositRequests/' + reqId).set({
+                    id: reqId,
+                    uid: currentUser.uid,
+                    amount: amount,
+                    utr: utr,
+                    proofUrl: proofUrl,
+                    status: 'pending',
+                    timestamp: new Date().toISOString()
+                });
+
+                showToast('Deposit request submitted!', 'success');
+                navigateTo('page-wallet');
+                document.getElementById('form-deposit').reset();
+            } catch (err) { showToast(err.message, 'error'); }
+            showLoading(false);
+        }
+
+        function toggleWithdrawMethodFields(method) {
+            document.getElementById('withdraw-upi-group').style.display = method === 'upi' ? 'block' : 'none';
+            document.getElementById('withdraw-bank-group').style.display = method === 'bank' ? 'block' : 'none';
+        }
+
+        function updateWithdrawFeePreview(amount) {
+            var a = parseFloat(amount) || 0;
+            var feePercent = parseFloat(appSettings?.withdrawFeePercent || 2);
+            var fee = (a * feePercent) / 100;
+            document.getElementById('withdraw-fee-deducted').innerText = '- ' + formatCurrency(fee);
+            document.getElementById('withdraw-net-amount').innerText = formatCurrency(Math.max(0, a - fee));
+        }
+
+        async function handleWithdrawalSubmit(e) {
+            e.preventDefault();
+            showLoading(true);
+            try {
+                var method = document.getElementById('withdraw-method').value;
+                var amount = parseFloat(document.getElementById('withdraw-amount').value);
+                var winBal = currentUserWallet?.winningBalance || 0;
+                var minWithdraw = appSettings?.minWithdraw || 10;
+
+                if (!amount || amount < minWithdraw) { showToast('Minimum withdrawal ₹' + minWithdraw, 'warning');
+                    showLoading(false); return; }
+                if (amount > winBal) { showToast('Insufficient winning balance!', 'error');
+                    showLoading(false); return; }
+
+                var payoutDetails = {};
+                if (method === 'upi') {
+                    var upiId = document.getElementById('withdraw-upi-id').value.trim();
+                    var upiName = document.getElementById('withdraw-upi-name').value.trim();
+                    if (!upiId || !upiName) { showToast('Please fill all UPI details', 'warning');
+                        showLoading(false); return; }
+                    payoutDetails = { method: 'upi', upiId: upiId, upiName: upiName };
+                } else {
+                    var bName = document.getElementById('withdraw-bank-name').value.trim();
+                    var bBank = document.getElementById('withdraw-bank-bname').value.trim();
+                    var bAcc = document.getElementById('withdraw-bank-acc').value.trim();
+                    var bIfsc = document.getElementById('withdraw-bank-ifsc').value.trim().toUpperCase();
+                    if (!bName || !bBank || !bAcc || !bIfsc) { showToast('Please fill all bank details',
+                        'warning');
+                        showLoading(false); return; }
+                    payoutDetails = { method: 'bank', bankName: bName, bank: bBank, account: bAcc, ifsc: bIfsc };
+                }
+
+                var feePercent = parseFloat(appSettings?.withdrawFeePercent || 2);
+                var fee = (amount * feePercent) / 100;
+                var netAmount = amount - fee;
+
+                var reqId = 'wd_req_' + Date.now();
+                var withdrawData = {
+                    id: reqId,
+                    uid: currentUser.uid,
+                    amount: amount,
+                    fee: fee,
+                    netAmount: netAmount,
+                    method: method,
+                    payoutDetails: payoutDetails,
+                    status: 'pending',
+                    timestamp: new Date().toISOString()
+                };
+
+                await db.ref('/withdrawalRequests/' + reqId).set(withdrawData);
+                await db.ref('/users/' + currentUser.uid + '/withdraws/' + reqId).set(withdrawData);
+
+                await db.ref('/wallets/' + currentUser.uid + '/winningBalance').set(winBal - amount);
+                await db.ref('/wallets/' + currentUser.uid + '/balance').set((currentUserWallet.balance || 0) -
+                    amount);
+                await db.ref('/wallets/' + currentUser.uid + '/lastUpdated').set(new Date().toISOString());
+
+                var txId = 'tx_' + Date.now();
+                await db.ref('/users/' + currentUser.uid + '/transactions/' + txId).set({
+                    id: txId,
+                    uid: currentUser.uid,
+                    type: 'withdraw',
+                    amount: -amount,
+                    fee: fee,
+                    netAmount: netAmount,
+                    label: 'Withdrawal (' + method + ')',
+                    status: 'pending',
+                    timestamp: new Date().toISOString()
+                });
+
+                showToast('Withdrawal request submitted!', 'success');
+                navigateTo('page-wallet');
+                document.getElementById('form-withdraw').reset();
+                updateWithdrawFeePreview(0);
+            } catch (err) { showToast(err.message, 'error'); }
+            showLoading(false);
+        }
+
+        // ============================================================
+        // 17. DAILY CHECKIN
+        // ============================================================
+        function openDailyCheckinModal() {
+            var grid = document.getElementById('checkin-days-grid');
+            grid.innerHTML = '';
+            var config = [
+                { day: 1, amt: 2 }, { day: 2, amt: 5 }, { day: 3, amt: 8 },
+                { day: 4, amt: 10 }, { day: 5, amt: 15 }, { day: 6, amt: 20 }, { day: 7, amt: 50 }
+            ];
+
+            var today = new Date().toDateString();
+            var lastCheckin = currentUserProfile?.lastCheckin || '';
+            var claimedDays = currentUserProfile?.checkinDays || [];
+            var isTodayClaimed = lastCheckin === today;
+
+            var nextDay = 1;
+            for (var i = 1; i <= 7; i++) {
+                if (!claimedDays.includes(i)) { nextDay = i; break; }
+            }
+            if (claimedDays.length >= 7) nextDay = 8;
+
+            config.forEach(function(item) {
+                var day = item.day,
+                    amt = item.amt;
+                var box = document.createElement('div');
+                var isClaimed = claimedDays.includes(day);
+                var isNext = day === nextDay && !isTodayClaimed && !isClaimed;
+
+                var bg = 'rgba(0,0,0,0.4)';
+                var border = 'var(--border)';
+                var color = 'var(--text-muted)';
+                var label = '';
+
+                if (isClaimed) {
+                    bg = 'rgba(0,255,174,0.1)';
+                    border = 'var(--success)';
+                    color = 'var(--success)';
+                    label = '✅';
+                } else if (isNext) {
+                    bg = 'rgba(250,204,21,0.15)';
+                    border = 'var(--warning)';
+                    color = 'var(--warning)';
+                    label = '👉';
+                } else {
+                    bg = 'rgba(0,0,0,0.4)';
+                    border = 'var(--border)';
+                    color = 'var(--text-muted)';
+                    label = '🔒';
+                }
+
+                box.style.cssText = 'background:' + bg + ';border:1px solid ' + border +
+                    ';padding:8px 4px;border-radius:var(--radius-sm);text-align:center;';
+                box.innerHTML =
+                    '<div style="font-size:0.6rem;color:var(--text-muted);">DAY ' + day +
+                    '</div><div style="font-weight:700;color:' + color +
+                    ';font-size:0.85rem;">+' + formatCurrency(amt) +
+                    '</div><div style="font-size:0.55rem;color:' + color + ';">' + label + '</div>';
+                grid.appendChild(box);
+            });
+
+            var btn = document.getElementById('btn-claim-daily');
+            if (isTodayClaimed || claimedDays.length >= 7) {
+                btn.disabled = true;
+                btn.innerHTML = claimedDays.length >= 7 ?
+                    '<i class="fa-solid fa-check-circle"></i> All Days Claimed!' :
+                    '<i class="fa-solid fa-check-circle"></i> Already Claimed Today';
+                btn.style.opacity = '0.5';
+            } else {
+                btn.disabled = false;
+                var nextAmt = config.find(function(c) { return c.day === nextDay; })?.amt || 0;
+                btn.innerHTML = '<i class="fa-solid fa-coins"></i> Claim Day ' + nextDay + ' Reward (' +
+                    formatCurrency(nextAmt) + ')';
+                btn.style.opacity = '1';
+            }
+            openModal('modal-daily-checkin');
+        }
+
+        async function handleClaimDailyCheckin() {
+            showLoading(true);
+            try {
+                var config = [
+                    { day: 1, amt: 2 }, { day: 2, amt: 5 }, { day: 3, amt: 8 },
+                    { day: 4, amt: 10 }, { day: 5, amt: 15 }, { day: 6, amt: 20 }, { day: 7, amt: 50 }
+                ];
+                var today = new Date().toDateString();
+                var claimedDays = currentUserProfile?.checkinDays || [];
+                var lastCheckin = currentUserProfile?.lastCheckin || '';
+
+                if (lastCheckin === today) {
+                    showToast('Already claimed today!', 'warning');
+                    showLoading(false);
+                    return;
+                }
+
+                var nextDay = 1;
+                for (var i = 1; i <= 7; i++) {
+                    if (!claimedDays.includes(i)) { nextDay = i; break; }
+                }
+                if (claimedDays.length >= 7) {
+                    showToast('All days already claimed!', 'warning');
+                    showLoading(false);
+                    return;
+                }
+
+                var reward = config.find(function(c) { return c.day === nextDay; })?.amt || 5;
+
+                var newClaimedDays = claimedDays.concat([nextDay]);
+                await db.ref('/users/' + currentUser.uid + '/lastCheckin').set(today);
+                await db.ref('/users/' + currentUser.uid + '/checkinDays').set(newClaimedDays);
+                await db.ref('/users/' + currentUser.uid + '/xp').set((currentUserProfile?.xp || 100) + reward);
+
+                var walletRef = db.ref('/wallets/' + currentUser.uid);
+                await walletRef.transaction(function(w) {
+                    if (!w) w = { bonusBalance: 0, balance: 0 };
+                    w.bonusBalance = (w.bonusBalance || 0) + reward;
+                    w.balance = (w.balance || 0) + reward;
+                    w.lastUpdated = new Date().toISOString();
+                    return w;
+                });
+
+                var txId = 'tx_' + Date.now();
+                await db.ref('/users/' + currentUser.uid + '/transactions/' + txId).set({
+                    id: txId,
+                    uid: currentUser.uid,
+                    type: 'bonus',
+                    amount: reward,
+                    label: 'Daily Check-in Day ' + nextDay,
+                    timestamp: new Date().toISOString()
+                });
+
+                showToast('Claimed ' + formatCurrency(reward) + ' bonus! Day ' + nextDay + ' ✅', 'success');
+                closeModal('modal-daily-checkin');
+            } catch (err) { showToast(err.message, 'error'); }
+            showLoading(false);
+        }
+
+        // ============================================================
+        // 18. PROMO CODE
+        // ============================================================
+        async function handleRedeemPromo(e) {
+            e.preventDefault();
+            var code = document.getElementById('promo-code-input').value.trim().toUpperCase();
+            if (!code) { showToast('Enter a promo code', 'warning'); return; }
+
+            showLoading(true);
+            try {
+                var promo = cachedPromos[code];
+                if (!promo) { showToast('Invalid promo code!', 'error');
+                    showLoading(false); return; }
+                if (promo.status !== 'active') { showToast('This promo has expired!', 'error');
+                    showLoading(false); return; }
+
+                var usedSnap = await db.ref('/users/' + currentUser.uid + '/usedPromo/' + code).once('value');
+                if (usedSnap.exists()) {
+                    showToast('You already used this promo code!', 'warning');
+                    showLoading(false);
+                    return;
+                }
+
+                var reward = promo.reward || 10;
+
+                await db.ref('/wallets/' + currentUser.uid).transaction(function(w) {
+                    if (!w) w = { bonusBalance: 0, balance: 0 };
+                    w.bonusBalance = (w.bonusBalance || 0) + reward;
+                    w.balance = (w.balance || 0) + reward;
+                    w.lastUpdated = new Date().toISOString();
+                    return w;
+                });
+
+                await db.ref('/users/' + currentUser.uid + '/usedPromo/' + code).set(true);
+
+                var usedCount = (promo.usedCount || 0) + 1;
+                await db.ref('/promoCodes/' + code + '/usedCount').set(usedCount);
+                if (promo.maxUses && usedCount >= promo.maxUses) {
+                    await db.ref('/promoCodes/' + code + '/status').set('expired');
+                }
+
+                var txId = 'tx_' + Date.now();
+                await db.ref('/users/' + currentUser.uid + '/transactions/' + txId).set({
+                    id: txId,
+                    uid: currentUser.uid,
+                    type: 'bonus',
+                    amount: reward,
+                    label: 'Promo: ' + code,
+                    timestamp: new Date().toISOString()
+                });
+
+                showToast('Promo applied! +' + formatCurrency(reward) + ' bonus', 'success');
+                document.getElementById('form-promo').reset();
+            } catch (err) { showToast(err.message, 'error'); }
+            showLoading(false);
+        }
+
+        // ============================================================
+        // 19. SUPPORT TICKETS
+        // ============================================================
+        async function handleCreateSupportTicket(e) {
+            e.preventDefault();
+            showLoading(true);
+            try {
+                var category = document.getElementById('ticket-category').value;
+                var subject = document.getElementById('ticket-subject').value.trim();
+                var message = document.getElementById('ticket-message').value.trim();
+
+                if (!subject || !message) { showToast('Please fill all fields', 'warning');
+                    showLoading(false); return; }
+
+                var ticketId = 'tkt_' + Date.now();
+                await db.ref('/supportTickets/' + ticketId).set({
+                    id: ticketId,
+                    uid: currentUser.uid,
+                    name: currentUserProfile?.name || 'Gamer',
+                    email: currentUserProfile?.email || '',
+                    category: category,
+                    subject: subject,
+                    message: message,
+                    status: 'open',
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                });
+
+                showToast('Support ticket created!', 'success');
+                closeModal('modal-create-ticket');
+                document.getElementById('form-create-ticket').reset();
+            } catch (err) { showToast(err.message, 'error'); }
+            showLoading(false);
+        }
+
+        function renderSupportTickets(tickets) {
+            var c = document.getElementById('support-tickets-list');
+            c.innerHTML = '';
+            var list = Object.values(tickets || {}).sort(function(a, b) {
+                return (b.createdAt || '').localeCompare(a.createdAt || '');
+            });
+            if (!list.length) {
+                c.innerHTML =
+                    '<div class="empty-state"><i class="fa-solid fa-ticket"></i><p>No support tickets yet</p></div>';
+                return;
+            }
+            list.slice(0, 5).forEach(function(t) {
+                var div = document.createElement('div');
+                div.style.cssText =
+                    'background:rgba(0,0,0,0.3);padding:10px 14px;border-radius:var(--radius-sm);border-left:3px solid var(--primary);';
+                var statusMap = { open: '🟡 Open', in_progress: '🔵 In Progress', resolved: '✅ Resolved',
+                    closed: '⚫ Closed' };
+                div.innerHTML =
+                    '<div style="display:flex;justify-content:space-between;font-size:0.78rem;"><span style="font-weight:600;">' +
+                    t.subject + '</span><span class="badge badge-info">' + (statusMap[t.status] || t.status) +
+                    '</span></div><div style="font-size:0.7rem;color:var(--text-muted);">' + getTimeAgo(t
+                        .createdAt) + ' • ' + (t.category?.replace('_', ' ')) +
+                    '</div>';
+                c.appendChild(div);
+            });
+            if (list.length > 5) {
+                var more = document.createElement('div');
+                more.style.cssText = 'text-align:center;color:var(--text-muted);font-size:0.7rem;padding:4px;';
+                more.innerText = '+ ' + (list.length - 5) + ' more tickets';
+                c.appendChild(more);
+            }
+        }
+
+        // ============================================================
+        // 20. HISTORY PAGE
+        // ============================================================
+        function switchHistoryTab(tab, el) {
+            currentHistoryTab = tab;
+            document.querySelectorAll('#history-tabs .tab-item').forEach(function(t) { t.classList.remove('active'); });
+            if (el) el.classList.add('active');
+            else document.querySelector('#history-tabs .tab-item[data-tab="' + tab + '"]').classList.add('active');
+            renderHistory();
+            if (userSettings.sound) playClickSound();
+        }
+
+        function renderHistory() {
+            var container = document.getElementById('history-container');
+            container.innerHTML = '';
+
+            var items = [];
+
+            if (currentHistoryTab === 'transactions') {
+                items = allTransactions.map(function(tx) {
+                    return {
+                        id: tx.id || Date.now(),
+                        title: tx.label || tx.type || 'Transaction',
+                        subtitle: getTimeAgo(tx.timestamp),
+                        amount: tx.amount || 0,
+                        status: tx.status || 'completed',
+                        type: tx.type || 'other',
+                        timestamp: tx.timestamp,
+                        extra: tx.type === 'withdraw' ? 'Fee: ' + formatCurrency(tx.fee || 0) : ''
+                    };
+                });
+            } else if (currentHistoryTab === 'tournaments') {
+                var tournMap = cachedTournaments || {};
+                items = allTournamentHistory.map(function(p) {
+                    var t = tournMap[p.tournamentId] || {};
+                    return {
+                        id: p.id || Date.now(),
+                        title: t.title || 'Tournament Match',
+                        subtitle: 'Joined ' + getTimeAgo(p.joinedAt) + ' • ' + (t.mode || 'Squad'),
+                        amount: t.prize ? -t.entryFee : 0,
+                        status: p.status || 'joined',
+                        type: 'tournament',
+                        timestamp: p.joinedAt,
+                        extra: t.prize ? 'Prize: ' + formatCurrency(t.prize) : ''
+                    };
+                });
+            } else if (currentHistoryTab === 'tasks') {
+                var taskMap = cachedTasks || {};
+                var subs = Object.values(cachedSubmissions || {});
+                items = subs.map(function(s) {
+                    var t = taskMap[s.taskId] || {};
+                    return {
+                        id: s.id || Date.now(),
+                        title: t.title || 'Task Submission',
+                        subtitle: s.status + ' • ' + getTimeAgo(s.timestamp || s.submittedAt),
+                        amount: s.status === 'approved' || s.status === 'rewarded' ? s.rewardAmount || 0 :
+                            0,
+                        status: s.status || 'submitted',
+                        type: 'task',
+                        timestamp: s.timestamp || s.submittedAt,
+                        extra: s.status === 'approved' ? '✅ Approved' : s.status === 'submitted' ?
+                            '⏳ Pending' : '🔄 In Progress'
+                    };
+                });
+            } else if (currentHistoryTab === 'referrals') {
+                var refs = Object.values(cachedReferrals || {});
+                items = refs.map(function(r) {
+                    return {
+                        id: r.id || Date.now(),
+                        title: 'Referred Gamer',
+                        subtitle: 'Joined ' + getTimeAgo(r.referredAt) + ' • ' + r.status,
+                        amount: r.status === 'approved' ? r.commissionAmount || 0 : 0,
+                        status: r.status || 'pending',
+                        type: 'referral',
+                        timestamp: r.referredAt,
+                        extra: r.status === 'approved' ? '+' + formatCurrency(r.commissionAmount || 0) :
+                            r.status
+                    };
+                });
+            } else if (currentHistoryTab === 'withdraws') {
+                items = allWithdrawHistory.map(function(w) {
+                    return {
+                        id: w.id || Date.now(),
+                        title: 'Withdrawal (' + (w.method || 'UPI') + ')',
+                        subtitle: getTimeAgo(w.timestamp) + ' • ' + w.status,
+                        amount: -w.amount || 0,
+                        status: w.status || 'pending',
+                        type: 'withdraw',
+                        timestamp: w.timestamp,
+                        extra: 'Fee: ' + formatCurrency(w.fee || 0) + ' • Net: ' + formatCurrency(w
+                            .netAmount || 0)
+                    };
+                });
+            }
+
+            items.sort(function(a, b) {
+                return (b.timestamp || '').localeCompare(a.timestamp || '');
+            });
+
+            if (!items.length) {
+                var msgs = {
+                    transactions: 'No transactions yet',
+                    tournaments: 'No tournament matches joined',
+                    tasks: 'No task submissions yet',
+                    referrals: 'No referrals yet',
+                    withdraws: 'No withdrawal requests yet'
+                };
+                container.innerHTML =
+                    '<div class="empty-state"><i class="fa-solid fa-clock"></i><p>' + (msgs[currentHistoryTab] ||
+                        'No history') + '</p></div>';
+                return;
+            }
+
+            items.slice(0, 50).forEach(function(item) {
+                var div = document.createElement('div');
+                var cls = 'history-item';
+                var isCredit = item.amount > 0;
+                if (isCredit) cls += ' credit';
+                else if (item.amount < 0) cls += ' debit';
+                else if (item.status === 'pending' || item.status === 'submitted' || item.status === 'started')
+                    cls += ' pending';
+                div.className = cls;
+
+                var sign = isCredit ? '+' : '';
+                var color = isCredit ? 'var(--success)' : item.amount < 0 ? 'var(--danger)' : 'var(--warning)';
+
+                var statusText = item.status || '';
+                if (statusText === 'approved' || statusText === 'rewarded') statusText = '✅ Completed';
+                else if (statusText === 'submitted') statusText = '⏳ Pending';
+                else if (statusText === 'started') statusText = '🔄 Started';
+                else if (statusText === 'pending') statusText = '⏳ Pending';
+                else if (statusText === 'joined') statusText = '✅ Joined';
+                else if (statusText === 'rejected') statusText = '❌ Rejected';
+
+                div.innerHTML =
+                    '<div class="h-left"><div class="h-title">' + item.title +
+                    '</div><div class="h-sub">' + item.subtitle + (item.extra ? ' • ' + item.extra : '') +
+                    '</div></div><div class="h-right"><div class="h-amount">' + (item.amount !== 0 ? sign +
+                        formatCurrency(Math.abs(item.amount)) : '—') +
+                    '</div><div class="h-status" style="color:' + color + ';">' + statusText +
+                    '</div></div>';
+                container.appendChild(div);
+            });
+
+            if (items.length > 50) {
+                var more = document.createElement('div');
+                more.style.cssText = 'text-align:center;color:var(--text-muted);font-size:0.7rem;padding:8px;';
+                more.innerText = 'Showing 50 of ' + items.length + ' entries';
+                container.appendChild(more);
+            }
+        }
+
+        // ============================================================
+        // 21. SETTINGS
+        // ============================================================
+        function openEditProfileModal() {
+            if (!currentUserProfile) { showToast('Profile not loaded', 'error'); return; }
+            var p = currentUserProfile;
+            document.getElementById('edit-profile-name').value = p.name || '';
+            document.getElementById('edit-profile-email').value = p.email || '';
+            document.getElementById('edit-profile-phone').value = p.phone || '';
+            document.getElementById('edit-profile-ff-ign').value = p.gameProfiles?.freeFire?.ffIgn || '';
+            document.getElementById('edit-profile-ff-uid').value = p.gameProfiles?.freeFire?.ffUid || '';
+            openModal('modal-edit-profile');
+        }
+
+        async function handleEditProfile(e) {
+            e.preventDefault();
+            showLoading(true);
+            try {
+                var name = document.getElementById('edit-profile-name').value.trim();
+                var email = document.getElementById('edit-profile-email').value.trim();
+                var phone = document.getElementById('edit-profile-phone').value.trim();
+                var ffIgn = document.getElementById('edit-profile-ff-ign').value.trim();
+                var ffUid = document.getElementById('edit-profile-ff-uid').value.trim();
+
+                if (!name || !email) { showToast('Name and email are required', 'warning');
+                    showLoading(false); return; }
+
+                var updates = {
+                    name: name,
+                    email: email,
+                    phone: phone,
+                    'gameProfiles/freeFire/ffIgn': ffIgn || currentUserProfile?.gameProfiles?.freeFire?.ffIgn ||
+                        '',
+                    'gameProfiles/freeFire/ffUid': ffUid || currentUserProfile?.gameProfiles?.freeFire?.ffUid ||
+                        '',
+                };
+
+                await db.ref('/users/' + currentUser.uid).update(updates);
+
+                if (email !== currentUser.email && currentUser) {
+                    try { await currentUser.updateEmail(email); } catch (e) { showToast(
+                            'Email updated in profile but auth email needs re-verification.', 'warning'); }
+                }
+
+                showToast('Profile updated successfully!', 'success');
+                closeModal('modal-edit-profile');
+            } catch (err) { showToast(err.message, 'error'); }
+            showLoading(false);
+        }
+
+        function openChangePasswordModal() {
+            openModal('modal-change-password');
+        }
+
+        async function handleChangePassword(e) {
+            e.preventDefault();
+            showLoading(true);
+            try {
+                var current = document.getElementById('change-pass-current').value;
+                var newPass = document.getElementById('change-pass-new').value;
+                var confirm = document.getElementById('change-pass-confirm').value;
+
+                if (newPass.length < 8) { showToast('New password must be at least 8 characters', 'warning');
+                    showLoading(false); return; }
+                if (newPass !== confirm) { showToast('Passwords do not match', 'error');
+                    showLoading(false); return; }
+
+                var credential = firebase.auth.EmailAuthProvider.credential(currentUser.email, current);
+                await currentUser.reauthenticateWithCredential(credential);
+                await currentUser.updatePassword(newPass);
+
+                showToast('Password updated successfully!', 'success');
+                closeModal('modal-change-password');
+                document.getElementById('form-change-password').reset();
+            } catch (err) {
+                if (err.code === 'auth/wrong-password') showToast('Current password is incorrect', 'error');
+                else if (err.code === 'auth/too-many-requests') showToast(
+                    'Too many attempts. Please try again later.', 'error');
+                else showToast(err.message, 'error');
+            }
+            showLoading(false);
+        }
+
+        function openChangePhoneModal() {
+            var p = currentUserProfile || {};
+            document.getElementById('change-phone-current').value = p.phone || 'Not set';
+            document.getElementById('change-phone-new').value = '';
+            openModal('modal-change-phone');
+        }
+
+        async function handleChangePhone(e) {
+            e.preventDefault();
+            showLoading(true);
+            try {
+                var newPhone = document.getElementById('change-phone-new').value.trim();
+                if (!newPhone) { showToast('Please enter a phone number', 'warning');
+                    showLoading(false); return; }
+                await db.ref('/users/' + currentUser.uid + '/phone').set(newPhone);
+                showToast('Phone number updated!', 'success');
+                closeModal('modal-change-phone');
+            } catch (err) { showToast(err.message, 'error'); }
+            showLoading(false);
+        }
+
+        function toggleSetting(key) {
+            var toggle = document.getElementById('toggle-' + key);
+            if (!toggle) return;
+            var isActive = toggle.classList.toggle('active');
+            userSettings[key] = isActive;
+            if (currentUser) {
+                db.ref('/users/' + currentUser.uid + '/settings/' + key).set(isActive).catch(function() {});
+            }
+            localStorage.setItem('mafiya_settings', JSON.stringify(userSettings));
+            showToast(key + ' ' + (isActive ? 'enabled' : 'disabled'), 'info');
+            if (userSettings.sound) playClickSound();
+        }
+
+        try {
+            var savedSettings = JSON.parse(localStorage.getItem('mafiya_settings') || '{}');
+            userSettings = { notifications: true, sound: false, ...savedSettings };
+            Object.keys(userSettings).forEach(function(key) {
+                var toggle = document.getElementById('toggle-' + key);
+                if (toggle) {
+                    if (userSettings[key]) toggle.classList.add('active');
+                    else toggle.classList.remove('active');
+                }
+            });
+        } catch (e) {}
+
+        // ============================================================
+        // 22. RIPPLE EFFECT
+        // ============================================================
+        document.addEventListener('click', function(e) {
+            var btn = e.target.closest('.btn');
+            if (btn && !btn.classList.contains('btn-sm')) {
+                var ripple = document.createElement('span');
+                ripple.className = 'ripple';
+                var rect = btn.getBoundingClientRect();
+                var size = Math.max(rect.width, rect.height);
+                ripple.style.width = ripple.style.height = size + 'px';
+                ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+                ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+                btn.appendChild(ripple);
+                setTimeout(function() { ripple.remove(); }, 600);
+                if (userSettings.sound) playClickSound();
+            }
+        });
+
+        // ============================================================
+        // 23. INIT
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            var taskContainer = document.getElementById('tasks-container');
+            taskContainer.innerHTML =
+                '<div class="skeleton-card"><div class="line"></div><div class="line medium"></div><div class="line short"></div></div>';
+
+            // Ensure config exists
+            db.ref('/config').once('value', function(snap) {
+                if (!snap.exists()) {
+                    db.ref('/config').set({
+                        appStatus: 'active',
+                        appVersion: '2.0.0',
+                        maintenanceMode: false,
+                        maintenanceMessage: 'We are upgrading system servers. Back shortly!',
+                        depositUpi: 'rewardsmafiya@icici',
+                        depositQrUrl: 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=rewardsmafiya@icici&pn=Rewards+Mafiya&cu=INR',
+                        referralBonus: 50,
+                        dailyCheckinReward: 5,
+                        withdrawFeePercent: 2,
+                        minWithdraw: 10,
+                        supportContact: {
+                            whatsapp: '919876543210',
+                            telegram: 'https://t.me/rewardsmafiya',
+                            email: 'support@rewardsmafiya.com'
+                        }
+                    });
+                }
+            });
+
+            if (auth.currentUser) {
+                document.getElementById('bottom-nav').style.display = 'flex';
+            }
+
+            console.log('🔥 Rewards Mafiya v2.0 — FULL REAL-TIME SYNC ACTIVE');
+            console.log('✅ Connected to Firebase + Admin Panel');
+        });
+    </script>
+
+</body>
+</html>
